@@ -14,7 +14,8 @@ export const RootErrorBoundary = () => {
 
   if (isRouteErrorResponse(error)) {
     const tokenExpired =
-      error.status === 401 && error.data.includes('token expired');
+      error.status === 401 &&
+      String(error.data).toLowerCase().includes('token expired');
 
     if (tokenExpired) {
       return (
@@ -27,7 +28,7 @@ export const RootErrorBoundary = () => {
     return (
       <div
         role='alert'
-        className='h-dvh grid place-content-center place-items-center gap-6 px-4 sm:px-6 lg:px-8 py-8'
+        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
       >
         <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
           {error.status} {error.statusText}
@@ -49,7 +50,7 @@ export const RootErrorBoundary = () => {
     return (
       <div
         role='alert'
-        className='h-dvh grid place-content-center place-items-center gap-6 px-4 sm:px-6 lg:px-8 py-8'
+        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
       >
         <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
           Error
@@ -67,7 +68,7 @@ export const RootErrorBoundary = () => {
     return (
       <div
         role='alert'
-        className='h-dvh grid place-content-center place-items-center gap-6 px-4 sm:px-6 lg:px-8 py-8'
+        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
       >
         <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
           Unknown Error

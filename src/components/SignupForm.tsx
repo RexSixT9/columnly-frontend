@@ -1,12 +1,13 @@
 import React from 'react';
 
-import { Link, useFetcher, useNavigate } from 'react-router';
+import { Link, useFetcher, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect } from 'react';
 
 import { cn, getErrorMessage } from '@/lib/utils';
+import { Spinner } from '@/components/ui/spinner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,7 +22,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from 'sonner';
 
 import { signupBanner } from '@/assets';
-import { Loader } from 'lucide-react';
 
 import type {
   ActionResponse,
@@ -58,6 +58,7 @@ export const SignupForm = ({
   ...props
 }: React.ComponentProps<'div'>) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const fetcher = useFetcher();
   const signupResponse = fetcher.data as ActionResponse<AuthResponse>;
 
@@ -66,7 +67,7 @@ export const SignupForm = ({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
+      email: searchParams.get('email') ?? '',
       password: '',
       role: 'user',
     },
@@ -128,7 +129,7 @@ export const SignupForm = ({
       <Card className='overflow-hidden p-0'>
         <CardContent className='grid p-0 md:grid-cols-2'>
           <form
-            id='login-form'
+            id='signup-form'
             className='p-6 md:p-8'
             onSubmit={form.handleSubmit(onSubmit)}
           >
@@ -145,37 +146,31 @@ export const SignupForm = ({
                   name='role'
                   render={({ field }) => (
                     <Field className='grid gap-3'>
-                      <FieldLabel>Register as</FieldLabel>
+                      <FieldLabel id='register-as-label'>Register as</FieldLabel>
                       <RadioGroup
+                        aria-labelledby='register-as-label'
                         onValueChange={field.onChange}
                         value={field.value}
                         className='grid grid-cols-2 gap-0 border border-input rounded-md p-0.5'
                       >
-                        <Label
-                          htmlFor='user'
-                          className='flex h-9 cursor-pointer items-center justify-center rounded-s-sm text-muted-foreground hover:text-foreground has-checked:bg-secondary has-checked:text-secondary-foreground'
-                        >
-                          <span className='absolute w-0 h-0 overflow-hidden'>
+                        {(['user', 'admin'] as const).map((role, index) => (
+                          <Label
+                            key={role}
+                            htmlFor={`role-${role}`}
+                            className={cn(
+                              'flex h-9 cursor-pointer items-center justify-center rounded-sm capitalize text-muted-foreground hover:text-foreground has-checked:bg-secondary has-checked:text-secondary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                              index === 0 && 'rounded-s-sm',
+                              index === 1 && 'rounded-e-sm',
+                            )}
+                          >
                             <RadioGroupItem
-                              value='user'
-                              id='user'
+                              value={role}
+                              id={`role-${role}`}
+                              className='sr-only'
                             />
-                          </span>
-                          User
-                        </Label>
-
-                        <Label
-                          htmlFor='admin'
-                          className='flex h-9 cursor-pointer items-center justify-center rounded-e-sm text-muted-foreground hover:text-foreground has-checked:bg-secondary has-checked:text-secondary-foreground'
-                        >
-                          <span className='absolute w-0 h-0 overflow-hidden'>
-                            <RadioGroupItem
-                              value='admin'
-                              id='admin'
-                            />
-                          </span>
-                          Admin
-                        </Label>
+                            {role}
+                          </Label>
+                        ))}
                       </RadioGroup>
                     </Field>
                   )}
@@ -186,14 +181,15 @@ export const SignupForm = ({
                   render={({ field, fieldState }) => (
                     <Field
                       className='grid gap-3'
-                      aria-invalid={fieldState.invalid}
+                      data-invalid={fieldState.invalid}
                     >
                       <FieldLabel htmlFor='form-email'>Email</FieldLabel>
                       <Input
                         {...field}
                         id='form-email'
                         placeholder='you@example.com'
-                        autoComplete='off'
+                        autoComplete='email'
+                        aria-invalid={fieldState.invalid}
                       />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -207,11 +203,13 @@ export const SignupForm = ({
                   render={({ field, fieldState }) => (
                     <Field
                       className='grid gap-3'
-                      aria-invalid={fieldState.invalid}
+                      data-invalid={fieldState.invalid}
                     >
-                      <FieldLabel>Password</FieldLabel>
+                      <FieldLabel htmlFor='form-password'>Password</FieldLabel>
                       <InputPassword
                         {...field}
+                        id='form-password'
+                        autoComplete='new-password'
                         aria-invalid={fieldState.invalid}
                         placeholder='********'
                       />
@@ -228,7 +226,7 @@ export const SignupForm = ({
                 className='w-full'
               >
                 {isLoading ? (
-                  <Loader className='animate-spin' />
+                  <Spinner data-icon='inline-start' />
                 ) : (
                   SIGNUP_FORM.submitButton
                 )}

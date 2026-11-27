@@ -81,7 +81,9 @@ const UserCard = ({
             <Tooltip delayDuration={250}>
               <TooltipTrigger>
                 Joined{' '}
-                {formatDistanceToNowStrict(createdAt, { addSuffix: true })}
+                {formatDistanceToNowStrict(new Date(createdAt), {
+                  addSuffix: true,
+                })}
               </TooltipTrigger>
               <TooltipContent side='right'>
                 {new Date(createdAt).toLocaleString('en-US', {
@@ -100,7 +102,7 @@ const UserCard = ({
                 variant='ghost'
                 size='icon'
                 aria-label={`Delete ${username}`}
-                className='ms-auto -mt-1.5 xl:opacity-0 group-hover:opacity-100'
+                className='ms-auto -mt-1.5 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 xl:focus-visible:opacity-100'
               >
                 <Trash2Icon className='h-4 w-4' />
               </Button>

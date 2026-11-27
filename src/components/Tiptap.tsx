@@ -29,7 +29,7 @@ export const Tiptap: React.FC<TiptapProps> = ({ ...props }) => {
       extensions={extensions}
       editorContainerProps={{ className: 'p-4' }}
       slotBefore={
-        <Toolbar className='sticky top-16 bg-background z-10 rounded-t-xl' />
+        <Toolbar className='sticky top-0 z-10 rounded-t-xl bg-background' />
       }
     ></EditorProvider>
   );

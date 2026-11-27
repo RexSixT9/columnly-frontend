@@ -103,7 +103,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
         <CardDescription
           className={cn(
-            'line-clamp-2 text-balanced',
+            'line-clamp-2 text-balance',
             size === 'sm' && '@max-2xs:hidden',
           )}
         >
@@ -123,6 +123,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
               width={bannerWidth}
               height={bannerHeight}
               className='object-cover w-full h-full'
+              loading='lazy'
             />
           ) : (
             <div className='flex items-center justify-center w-full h-full bg-muted-foreground/10 text-muted-foreground'>

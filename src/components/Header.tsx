@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
@@ -18,6 +18,18 @@ export const Header = ({
   const user = useUser();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  // Close the mobile menu with Escape (link clicks close it in the handler below).
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMenuOpen]);
+
   return (
     <header
       {...props}
@@ -30,8 +42,10 @@ export const Header = ({
         <Logo />
 
         <div
+          id='mobile-navigation'
+          onClick={() => setIsMenuOpen(false)}
           className={cn(
-            'grow max-md:absolute max-md:top-16 max-md:left-0 max-md:bg-background max-md:w-full max-md:border-b md:flex md:justify-between md:items-center',
+            'grow max-md:absolute max-md:top-16 max-md:left-0 max-md:max-h-[calc(100dvh-4rem)] max-md:w-full max-md:overflow-y-auto max-md:border-b max-md:bg-background md:flex md:items-center md:justify-between',
             !isMenuOpen && 'max-md:hidden',
           )}
         >
@@ -57,7 +71,7 @@ export const Header = ({
                   asChild
                 >
                   <Link
-                    to='/login'
+                    to='/signup'
                     viewTransition
                   >
                     Get Started
@@ -76,6 +90,7 @@ export const Header = ({
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
+            aria-controls='mobile-navigation'
           >
             {isMenuOpen ? <XIcon /> : <MenuIcon />}
           </Button>

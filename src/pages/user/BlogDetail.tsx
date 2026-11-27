@@ -30,7 +30,7 @@ import {
 
 import type { Blog } from '@/types';
 import type { DropdownMenuProps } from '@radix-ui/react-dropdown-menu';
-import { getReadingTime, getUsername } from '@/lib/utils';
+import { getReadingTime, getUsername, htmlToText } from '@/lib/utils';
 
 interface ShareDropdownProps extends DropdownMenuProps {
   blogTitle: string;
@@ -102,9 +102,10 @@ export const BlogDetail = () => {
     autofocus: false,
   });
 
-  const readingTime = useMemo(() => {
-    return getReadingTime(editor?.getText() ?? '');
-  }, [editor]);
+  const readingTime = useMemo(
+    () => getReadingTime(htmlToText(blog.content)),
+    [blog.content],
+  );
 
   return (
     <Page>
@@ -113,11 +114,12 @@ export const BlogDetail = () => {
           variant='outline'
           size='icon'
           onClick={() => navigate(-1)}
-          className='sticky top-22 -ms-16'
+          aria-label='Go back'
+          className='mb-4 sm:sticky sm:top-20 sm:z-10 sm:mb-2'
         >
           <IconArrowLeft />
         </Button>
-        <h1 className='text-3xl md:text-4xl leading-tight font-semibold -mt-10'>
+        <h1 className='text-3xl leading-tight font-semibold text-balance md:text-4xl'>
           {blog.title}
         </h1>
 
@@ -138,7 +140,9 @@ export const BlogDetail = () => {
             className='hidden sm:block data-[orientation=vertical]:h-1 data-[orientation=vertical]:w-1 rounded-full'
           />
 
-          <div className='text-muted-foreground text-sm'>{readingTime} min</div>
+          <div className='text-muted-foreground text-sm'>
+            {readingTime} min read
+          </div>
 
           <Separator
             orientation='vertical'

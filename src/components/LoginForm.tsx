@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/field';
 
 import { loginBanner } from '@/assets';
-import { Loader } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
 
 import type {
   ActionResponse,
@@ -137,14 +137,15 @@ export const LoginForm = ({
                   render={({ field, fieldState }) => (
                     <Field
                       className='grid gap-3'
-                      aria-invalid={fieldState.invalid}
+                      data-invalid={fieldState.invalid}
                     >
                       <FieldLabel htmlFor='form-email'>Email</FieldLabel>
                       <Input
                         {...field}
                         id='form-email'
                         placeholder='you@example.com'
-                        autoComplete='off'
+                        autoComplete='email'
+                        aria-invalid={fieldState.invalid}
                       />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -158,11 +159,12 @@ export const LoginForm = ({
                   render={({ field, fieldState }) => (
                     <Field
                       className='grid gap-3'
-                      aria-invalid={fieldState.invalid}
+                      data-invalid={fieldState.invalid}
                     >
-                      <FieldLabel>Password</FieldLabel>
+                      <FieldLabel htmlFor='form-password'>Password</FieldLabel>
                       <InputPassword
                         {...field}
+                        id='form-password'
                         aria-invalid={fieldState.invalid}
                         placeholder='********'
                       />
@@ -179,7 +181,7 @@ export const LoginForm = ({
                 className='w-full'
               >
                 {isLoading ? (
-                  <Loader className='animate-spin' />
+                  <Spinner data-icon='inline-start' />
                 ) : (
                   LOGIN_FORM.submitButton
                 )}

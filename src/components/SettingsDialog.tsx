@@ -11,6 +11,7 @@ import {
   DialogTrigger,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogClose,
 } from './ui/dialog';
 import { Button } from './ui/button';
@@ -21,7 +22,8 @@ import { InputPassword } from './InputPassword';
 
 import { cn } from '../lib/utils';
 import { useUser } from '@/hooks/useUser';
-import { AtSignIcon, LoaderIcon, MailIcon } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
+import { AtSignIcon, MailIcon } from 'lucide-react';
 
 import type { DialogProps } from '@radix-ui/react-dialog';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
@@ -99,7 +101,7 @@ const ProfileSettingsForm = () => {
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className='space-y-6'
+      className='flex flex-col gap-6'
     >
       <div>
         <h3 className='font-semibold'>Profile Settings</h3>
@@ -181,7 +183,7 @@ const ProfileSettingsForm = () => {
             className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
           >
             <FieldLabel htmlFor='email'>Email</FieldLabel>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <div className='relative'>
                 <MailIcon
                   className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
@@ -212,7 +214,7 @@ const ProfileSettingsForm = () => {
             className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
           >
             <FieldLabel htmlFor='username'>Username</FieldLabel>
-            <div className='space-y-2'>
+            <div className='flex flex-col gap-2'>
               <div className='relative'>
                 <AtSignIcon
                   className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
@@ -245,7 +247,7 @@ const ProfileSettingsForm = () => {
           type='submit'
           disabled={loading}
         >
-          {loading && <LoaderIcon className='animate-spin' />}
+          {loading && <Spinner data-icon='inline-start' />}
           {loading ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
@@ -307,10 +309,12 @@ const PasswordSettingsForm = () => {
             data-invalid={fieldState.invalid}
             className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
           >
-            <FieldLabel>New Password</FieldLabel>
-            <div className='space-y-2'>
+            <FieldLabel htmlFor='new-password'>New Password</FieldLabel>
+            <div className='flex flex-col gap-2'>
               <InputPassword
                 {...field}
+                id='new-password'
+                autoComplete='new-password'
                 aria-invalid={fieldState.invalid}
                 placeholder='••••••••'
               />
@@ -328,10 +332,12 @@ const PasswordSettingsForm = () => {
             data-invalid={fieldState.invalid}
             className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
           >
-            <FieldLabel>Confirm Password</FieldLabel>
-            <div className='space-y-2'>
+            <FieldLabel htmlFor='confirm-password'>Confirm Password</FieldLabel>
+            <div className='flex flex-col gap-2'>
               <InputPassword
                 {...field}
+                id='confirm-password'
+                autoComplete='new-password'
                 aria-invalid={fieldState.invalid}
                 placeholder='••••••••'
               />
@@ -353,7 +359,7 @@ const PasswordSettingsForm = () => {
           type='submit'
           disabled={loading}
         >
-          {loading && <LoaderIcon className='animate-spin' />}
+          {loading && <Spinner data-icon='inline-start' />}
           {loading ? 'Updating...' : 'Update Changes'}
         </Button>
       </div>
@@ -368,9 +374,12 @@ const SettingsDialog = ({
   return (
     <Dialog {...props}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className='md:min-w-[80vw] xl:min-w-4xl'>
+      <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-4xl'>
         <DialogHeader>
           <DialogTitle className='text-2xl'>Settings</DialogTitle>
+          <DialogDescription className='sr-only'>
+            Manage your profile and password settings.
+          </DialogDescription>
         </DialogHeader>
         <Tabs
           defaultValue='profile'

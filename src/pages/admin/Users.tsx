@@ -27,7 +27,7 @@ export const Users = () => {
       method: 'get',
       action: '/admin/users',
     });
-  }, []);
+  }, [fetcher]);
 
   useEffect(() => {
     if (!users) return;
@@ -49,7 +49,7 @@ export const Users = () => {
     fetcher.formAction === '/admin/users';
 
   return (
-    <div className='p-4 container space-y-4'>
+    <div className='container flex flex-col gap-4 p-4'>
       <h2 className='text-2xl font-semibold'>All Users</h2>
 
       <div className='grid lg:grid-cols-2 xl:grid-cols-3 gap-3'>

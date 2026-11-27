@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigation } from 'react-router';
 import { cn } from '@/lib/utils';
 
 import { SidebarTrigger } from './ui/sidebar';
@@ -12,8 +12,8 @@ import { TopBarProgress } from './TopBarProgress';
 
 const TopAppBar = ({ className, ...props }: React.ComponentProps<'header'>) => {
   const location = useLocation();
-
-  const isLoading = false;
+  const navigation = useNavigation();
+  const isLoading = navigation.state === 'loading';
 
   return (
     <header

@@ -12,7 +12,7 @@ export const TopBarProgress = () => {
       setProgress((value) => value + (PROGRESS_MAX - value) / 10);
     }, 100);
     return () => clearInterval(interval);
-  });
+  }, []);
 
   return (
     <Progress

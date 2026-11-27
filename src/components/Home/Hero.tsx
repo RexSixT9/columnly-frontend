@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { useNavigate } from 'react-router';
 
 import { cn } from '@/lib/utils';
 
@@ -6,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import type { Variants } from 'motion/react';
+import type { FormEvent } from 'react';
 
 const HERO = {
   headline: 'Discover, Share, and Connect on Columnly',
@@ -37,6 +39,23 @@ export const Hero = ({
   className,
   ...props
 }: React.ComponentProps<'section'>) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get('email') ?? '').trim();
+    const searchParams = new URLSearchParams();
+
+    if (email) searchParams.set('email', email);
+
+    navigate({
+      pathname: '/signup',
+      search: searchParams.toString(),
+    });
+  };
+
   return (
     <section
       className={cn('section py-8 sm:py-10 md:py-16 lg:py-24', className)}
@@ -61,20 +80,28 @@ export const Hero = ({
         >
           {HERO.text}
         </motion.p>
-        <motion.div
-          className='max-w-md mx-auto flex items-center justify-center gap-3'
+        <motion.form
+          className='mx-auto flex w-full max-w-md flex-col justify-center gap-3 sm:flex-row sm:items-center'
           variants={childrenVariants}
+          onSubmit={handleSubmit}
         >
           <Input
+            id='hero-email'
             type='email'
             name='email'
             autoComplete='email'
-            aria-label='email'
+            aria-label='Email address'
             placeholder='Enter your email'
-            className='max-w-sm'
+            required
+            className='w-full'
           />
-          <Button>{HERO.cta}</Button>
-        </motion.div>
+          <Button
+            type='submit'
+            className='shrink-0'
+          >
+            {HERO.cta}
+          </Button>
+        </motion.form>
       </motion.div>
     </section>
   );

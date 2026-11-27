@@ -1,7 +1,8 @@
 import { useLoaderData, useFetcher } from 'react-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import BlogTable, { columns } from '@/components/BlogTable';
+import BlogTable from '@/components/BlogTable';
+import { columns } from '@/components/blog-table-columns';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -45,19 +46,22 @@ export const Blogs = () => {
   const showingTo =
     total === 0 ? 0 : Math.min(total, currentOffset + currentLimit);
 
-  useEffect(() => {
-    const searchParams = new URLSearchParams();
-    searchParams.set('limit', currentLimit.toString());
-    searchParams.set('offset', currentOffset.toString());
-    fetcher.submit(searchParams.toString());
-  }, [currentLimit, currentOffset]);
+  const submitPage = useCallback(
+    (nextOffset: number, nextLimit = currentLimit) => {
+      const searchParams = new URLSearchParams();
+      searchParams.set('limit', String(nextLimit));
+      searchParams.set('offset', String(nextOffset));
+      fetcher.submit(searchParams, { method: 'get', action: '/admin/blogs' });
+    },
+    [currentLimit, fetcher],
+  );
 
   const totalPages = total === 0 ? 0 : Math.ceil(total / currentLimit);
   const currentPage =
     total === 0 ? 0 : Math.floor(currentOffset / currentLimit) + 1;
 
   return (
-    <div className='p-4 container space-y-4'>
+    <div className='container flex flex-col gap-4 p-4'>
       <h2 className='text-2xl font-semibold'>All Blogs</h2>
 
       <div className='overflow-x-auto'>
@@ -84,16 +88,13 @@ export const Blogs = () => {
                 setPaginateTo(null);
                 const onLastPage =
                   total > 0 && currentOffset + currentLimit >= total;
-                if (onLastPage) {
-                  const newOffset = Math.max(
-                    0,
-                    total - (total % LimitN || LimitN),
-                  );
-                  setCurrentOffset(newOffset);
-                } else {
-                  setCurrentOffset(0);
-                }
+                const newOffset = onLastPage
+                  ? Math.max(0, total - (total % LimitN || LimitN))
+                  : 0;
+
+                setCurrentOffset(newOffset);
                 setCurrentLimit(LimitN);
+                submitPage(newOffset, LimitN);
               }}
             >
               <SelectTrigger
@@ -123,12 +124,13 @@ export const Blogs = () => {
           <div className='flex items-center gap-2'>
             <Button
               variant='outline'
-              className='size-8 h-8 w-8 p-0 flex items-center justify-center'
+              className='flex size-8 items-center justify-center p-0'
               disabled={currentPage <= 1}
               aria-label='First Page'
               onClick={() => {
                 setCurrentOffset(0);
                 setPaginateTo('first');
+                submitPage(0);
               }}
             >
               {isPaginating && paginateTo === 'first' ? (
@@ -140,12 +142,14 @@ export const Blogs = () => {
 
             <Button
               variant='outline'
-              className='size-8 h-8 w-8 p-0 flex items-center justify-center'
+              className='flex size-8 items-center justify-center p-0'
               disabled={currentPage <= 1}
               aria-label='Previous Page'
               onClick={() => {
-                setCurrentOffset((prev) => Math.max(0, prev - currentLimit));
+                const nextOffset = Math.max(0, currentOffset - currentLimit);
+                setCurrentOffset(nextOffset);
                 setPaginateTo('prev');
+                submitPage(nextOffset);
               }}
             >
               {isPaginating && paginateTo === 'prev' ? (
@@ -157,12 +161,14 @@ export const Blogs = () => {
 
             <Button
               variant='outline'
-              className='size-8 h-8 w-8 p-0 flex items-center justify-center'
+              className='flex size-8 items-center justify-center p-0'
               disabled={currentPage >= totalPages}
               aria-label='Next Page'
               onClick={() => {
-                setCurrentOffset((prev) => prev + currentLimit);
+                const nextOffset = currentOffset + currentLimit;
+                setCurrentOffset(nextOffset);
                 setPaginateTo('next');
+                submitPage(nextOffset);
               }}
             >
               {isPaginating && paginateTo === 'next' ? (
@@ -174,14 +180,17 @@ export const Blogs = () => {
 
             <Button
               variant='outline'
-              className='size-8 h-8 w-8 p-0 flex items-center justify-center'
+              className='flex size-8 items-center justify-center p-0'
               disabled={currentPage >= totalPages}
               aria-label='Last Page'
               onClick={() => {
-                setCurrentOffset(
-                  Math.max(0, total - (total % currentLimit || currentLimit)),
+                const nextOffset = Math.max(
+                  0,
+                  total - (total % currentLimit || currentLimit),
                 );
+                setCurrentOffset(nextOffset);
                 setPaginateTo('last');
+                submitPage(nextOffset);
               }}
             >
               {isPaginating && paginateTo === 'last' ? (

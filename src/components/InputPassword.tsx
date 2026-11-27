@@ -9,6 +9,8 @@ type InputPasswordProps = Omit<React.ComponentProps<'input'>, 'type'>;
 
 export const InputPassword: React.FC<InputPasswordProps> = ({
   className,
+  autoComplete = 'current-password',
+  id,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +19,8 @@ export const InputPassword: React.FC<InputPasswordProps> = ({
     <div className='relative'>
       <Input
         {...props}
-        autoComplete='current-password'
+        id={id}
+        autoComplete={autoComplete}
         type={showPassword ? 'text' : 'password'}
         className={cn(
           'pe-12 placeholder:tracking-normal',
@@ -30,6 +33,8 @@ export const InputPassword: React.FC<InputPasswordProps> = ({
         type='button'
         pressed={showPassword}
         onPressedChange={setShowPassword}
+        aria-label={showPassword ? 'Hide password' : 'Show password'}
+        aria-controls={id}
       >
         {showPassword ? <EyeClosedIcon /> : <EyeIcon />}
       </Toggle>

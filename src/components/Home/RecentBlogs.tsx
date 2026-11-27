@@ -1,15 +1,23 @@
 import { useLoaderData } from 'react-router';
 import { motion } from 'motion/react';
 
-import { cn } from '@/lib/utils';
+import { cn, getUsername } from '@/lib/utils';
 import type { Variants } from 'motion/react';
 import type { HomeLoaderResponse } from '@/routes/loaders/user/home';
 import { BlogCard } from '@/components/BlogCard';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { BookOpenIcon } from 'lucide-react';
 
 const listVariants: Variants = {
   to: {
     transition: {
-      staggerChildren: 0.5,
+      staggerChildren: 0.08,
     },
   },
 };
@@ -19,8 +27,8 @@ const itemVariants: Variants = {
   to: {
     opacity: 1,
     transition: {
-      duration: 1,
-      ease: 'backInOut',
+      duration: 0.4,
+      ease: 'easeOut',
     },
   },
 };
@@ -51,10 +59,18 @@ const RecentBlogs = ({
         </motion.h2>
 
         {isEmpty ? (
-          <div className='py-8 text-center text-muted-foreground'>
-            <p className='text-lg font-medium'>No recent blogs</p>
-            <p className='mt-2'>No recently published blogs found. Try checking the All Blogs section.</p>
-          </div>
+          <Empty className='py-12'>
+            <EmptyHeader>
+              <EmptyMedia variant='icon'>
+                <BookOpenIcon />
+              </EmptyMedia>
+              <EmptyTitle>No recent blogs</EmptyTitle>
+              <EmptyDescription>
+                No recently published blogs found. Try checking the All Blogs
+                section.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <motion.ul
             className='grid gap-4 lg:grid-cols-2 lg:grid-rows-3'
@@ -77,7 +93,7 @@ const RecentBlogs = ({
                     title={title}
                     content={content}
                     slug={slug}
-                    authorName={author?.username ?? 'Unknown'}
+                    authorName={getUsername(author)}
                     publishedAt={publishedAt ?? new Date().toISOString()}
                     size={index > 0 ? 'sm' : 'default'}
                   />

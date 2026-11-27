@@ -10,6 +10,8 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 
+import { cn } from '@/lib/utils';
+
 import type { UIMatch } from 'react-router';
 
 type HandleType = {
@@ -50,7 +52,11 @@ const AppBreadcrumbs = () => {
       <BreadcrumbList>
         {crumbs.map((crumb, index) => (
           <Fragment key={crumb.href}>
-            <BreadcrumbItem className='hidden md:block'>
+            <BreadcrumbItem
+              className={cn(
+                index === crumbs.length - 1 ? 'block' : 'hidden md:block',
+              )}
+            >
               {crumb.href === location.pathname ? (
                 <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
               ) : (
@@ -64,7 +70,9 @@ const AppBreadcrumbs = () => {
                 </BreadcrumbLink>
               )}
             </BreadcrumbItem>
-            {index < crumbs.length - 1 && <BreadcrumbSeparator />}
+            {index < crumbs.length - 1 && (
+              <BreadcrumbSeparator className='hidden md:flex' />
+            )}
           </Fragment>
         ))}
       </BreadcrumbList>

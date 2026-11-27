@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import { useUser } from '@/hooks/useUser';
 import type { Blog, Comment, User } from '@/types';
-import BlogTable, { columns } from '@/components/BlogTable';
+import BlogTable from '@/components/BlogTable';
+import { columns } from '@/components/blog-table-columns';
 import { CommentCard } from '@/components/CommentCard';
 import UserCard from '@/components/UserCard';
 
@@ -33,7 +34,7 @@ export const Dashboard = () => {
   const loggedInUser = useUser();
 
   return (
-    <div className='container p-4 space-y-4'>
+    <div className='container flex flex-col gap-4 p-4'>
       <h2 className='text-2xl font-semibold'>Dashboard</h2>
 
       <div className='grid grid-cols-1 lg:grid-cols-3 gap-4'>
@@ -90,11 +91,13 @@ export const Dashboard = () => {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent className='px-4 '>
-          <BlogTable
-            data={loaderData.blogs}
-            columns={columns}
-          />
+        <CardContent className='px-4'>
+          <div className='overflow-x-auto'>
+            <BlogTable
+              data={loaderData.blogs}
+              columns={columns}
+            />
+          </div>
         </CardContent>
       </Card>
 
@@ -156,7 +159,7 @@ export const Dashboard = () => {
             </CardAction>
           </CardHeader>
 
-          <CardContent className='px-4 space-y-2'>
+          <CardContent className='flex flex-col gap-2 px-4'>
             {loaderData.users?.map(
               ({ _id, username, email, firstName, lastName, role, createdAt }) => (
                 <UserCard

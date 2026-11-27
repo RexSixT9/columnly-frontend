@@ -1,9 +1,17 @@
 import { useLoaderData, Link } from 'react-router';
 import { motion } from 'motion/react';
-import { cn } from '@/lib/utils';
+import { cn, getUsername } from '@/lib/utils';
 
 import { BlogCard } from '@/components/BlogCard';
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { BookOpenIcon } from 'lucide-react';
 
 import type { Variants } from 'motion/react';
 import type { HomeLoaderResponse } from '@/routes/loaders/user/home';
@@ -11,7 +19,7 @@ import type { HomeLoaderResponse } from '@/routes/loaders/user/home';
 const listVariants: Variants = {
   to: {
     transition: {
-      staggerChildren: 0.5,
+      staggerChildren: 0.08,
     },
   },
 };
@@ -21,8 +29,8 @@ const itemVariants: Variants = {
   to: {
     opacity: 1,
     transition: {
-      duration: 1,
-      ease: 'backInOut',
+      duration: 0.4,
+      ease: 'easeOut',
     },
   },
 };
@@ -53,10 +61,17 @@ const AllBlogs = ({
         </motion.h2>
 
         {isEmpty ? (
-          <div className='py-8 text-center text-muted-foreground'>
-            <p className='text-lg font-medium'>No blogs yet</p>
-            <p className='mt-2'>There are no blogs to show right now. Try checking back later.</p>
-          </div>
+          <Empty className='py-12'>
+            <EmptyHeader>
+              <EmptyMedia variant='icon'>
+                <BookOpenIcon />
+              </EmptyMedia>
+              <EmptyTitle>No blogs yet</EmptyTitle>
+              <EmptyDescription>
+                There are no blogs to show right now. Try checking back later.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <motion.ul
             className='grid gap-4 lg:grid-cols-2 xl:grid-cols-3'
@@ -78,7 +93,7 @@ const AllBlogs = ({
                     title={title}
                     content={content}
                     slug={slug}
-                    authorName={author?.username ?? 'Unknown'}
+                    authorName={getUsername(author)}
                     publishedAt={publishedAt ?? new Date().toISOString()}
                   />
                 </motion.li>
@@ -92,7 +107,7 @@ const AllBlogs = ({
           initial={{ opacity: 0 }}
           animate={{
             opacity: 1,
-            transition: { duration: 0.5, ease: 'backInOut' },
+            transition: { duration: 0.5, ease: 'easeOut' },
           }}
         >
           <Button

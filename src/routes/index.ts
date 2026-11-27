@@ -29,8 +29,9 @@ import { Users } from '@/pages/admin/Users';
 import { BlogCreate } from '@/pages/admin/BlogCreate';
 import { blogCreateAction } from './actions/admin/blogCreate';
 import { BlogEdit } from '@/pages/admin/BlogEdit';
+import RouteFallback from '@/components/RouteFallback';
 
-const router = createBrowserRouter([
+const routes = [
   {
     path: '/login',
     Component: Login,
@@ -126,6 +127,13 @@ const router = createBrowserRouter([
   {
     path: '/settings',
     action: settingsAction,
+  },
+];
+
+const router = createBrowserRouter([
+  {
+    HydrateFallback: RouteFallback,
+    children: routes,
   },
 ]);
 

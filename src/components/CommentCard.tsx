@@ -112,7 +112,7 @@ export const CommentCard = ({
                   src={blog?.banner?.url}
                   width={blog?.banner?.width}
                   height={blog?.banner?.height}
-                  // className='object-cover h-full w-full'
+                  className='object-cover h-full w-full'
                 />
               </AspectRatio>
 

@@ -58,7 +58,7 @@ export const Footer = ({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <label>{label}</label>
+                  <span>{label}</span>
                 </TooltipContent>
               </Tooltip>
             </li>

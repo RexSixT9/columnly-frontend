@@ -52,7 +52,7 @@ export const Comments = () => {
     fetcher.formAction === '/admin/comments';
 
   return (
-    <div className='p-4 container space-y-4'>
+    <div className='container flex flex-col gap-4 p-4'>
       <h2 className='text-2xl font-semibold'>All Comments</h2>
 
       <div>
