@@ -3,7 +3,6 @@ import { formatDistanceToNowStrict } from 'date-fns';
 import Avatar from 'react-avatar';
 
 import { Button } from '@/components/ui/button';
-import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -62,22 +61,24 @@ export const CommentCard = ({
   });
 
   return (
-    <div className='@container'>
+    <div className='@container min-w-0'>
       <div
         className={cn(
-          'group flex flex-col items-start gap-4 rounded-xl p-3 hover:bg-accent/25 @md:flex-row @md:items-stretch',
+          'group flex min-w-0 flex-col items-start gap-4 rounded-xl p-3 hover:bg-accent/25 @md:flex-row @md:items-stretch',
           isAdminCard &&
             'border border-border/70 bg-card/50 p-4 hover:bg-accent/40 @md:items-start',
         )}
       >
-        <Avatar
-          name={user?.username ?? ''}
-          size={isAdminCard ? '44' : '40'}
-          round
-        />
+        <div className='shrink-0'>
+          <Avatar
+            name={user?.username ?? ''}
+            size={isAdminCard ? '44' : '40'}
+            round
+          />
+        </div>
 
         <div className='flex min-w-0 flex-1 flex-col gap-2'>
-          <div className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
+          <div className='flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground'>
             {user ? (
               <span className='font-medium text-foreground'>
                 {user.username}
@@ -135,7 +136,7 @@ export const CommentCard = ({
 
           <p
             className={cn(
-              'max-w-[60ch] text-sm leading-relaxed text-foreground',
+              'min-w-0 text-sm leading-relaxed wrap-anywhere text-foreground',
               isAdminCard &&
                 'rounded-lg border border-border/60 bg-muted/40 px-3 py-2',
             )}
@@ -156,6 +157,7 @@ export const CommentCard = ({
               <Link
                 to={`/blogs/${blog.slug}`}
                 viewTransition
+                title={blog.title}
                 className='inline-flex min-w-0 items-center gap-1 text-xs font-medium text-primary hover:underline'
               >
                 <span className='max-w-[28ch] truncate'>on {blog.title}</span>
@@ -202,29 +204,6 @@ export const CommentCard = ({
             )}
           </div>
         </div>
-
-        {isAdminCard && blog?.banner?.url && (
-          <Link
-            to={`/blogs/${blog.slug}`}
-            viewTransition
-            aria-label={`View blog ${blog.title}`}
-            className='block w-full shrink-0 overflow-hidden rounded-lg @md:w-40'
-          >
-            <AspectRatio
-              ratio={21 / 9}
-              className='overflow-hidden rounded-lg'
-            >
-              <img
-                alt={blog.title}
-                src={blog.banner.url}
-                width={blog.banner.width}
-                height={blog.banner.height}
-                loading='lazy'
-                className='size-full object-cover'
-              />
-            </AspectRatio>
-          </Link>
-        )}
       </div>
     </div>
   );

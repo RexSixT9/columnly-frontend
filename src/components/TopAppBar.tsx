@@ -23,7 +23,7 @@ const TopAppBar = ({ className, ...props }: React.ComponentProps<'header'>) => {
         className,
       )}
     >
-      <div className='flex items-center gap-2'>
+      <div className='flex min-w-0 items-center gap-2'>
         <SidebarTrigger />
         <Separator
           orientation='vertical'
@@ -38,9 +38,11 @@ const TopAppBar = ({ className, ...props }: React.ComponentProps<'header'>) => {
             <Link
               to='/admin/blogs/create'
               viewTransition
+              aria-label='Create Blog'
+              className='max-sm:gap-0 max-sm:px-2.5'
             >
               <PlusIcon data-icon='inline-start' />
-              Create Blog
+              <span className='hidden sm:inline'>Create Blog</span>
             </Link>
           </Button>
         )}

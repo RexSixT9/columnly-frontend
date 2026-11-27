@@ -100,8 +100,8 @@ export const CommentCardSkeleton = () => (
     <Skeleton className='size-10 shrink-0 rounded-full' />
     <div className='flex min-w-0 flex-1 flex-col gap-2'>
       <Skeleton className='h-3 w-40' />
-      <Skeleton className='h-4 w-full max-w-[60ch]' />
-      <Skeleton className='h-4 w-2/3 max-w-[40ch]' />
+      <Skeleton className='h-4 w-full' />
+      <Skeleton className='h-4 w-2/3' />
       <Skeleton className='mt-1 h-7 w-28' />
     </div>
   </div>
@@ -137,6 +137,30 @@ export const UserGridSkeleton = ({ count = 6 }: { count?: number }) => (
   >
     {Array.from({ length: count }, (_, index) => (
       <UserCardSkeleton key={index} />
+    ))}
+  </div>
+);
+
+export const AdminBlogListSkeleton = ({ rows = 5 }: { rows?: number }) => (
+  <div
+    aria-label='Loading blogs'
+    aria-busy='true'
+    className='flex min-w-0 flex-col gap-3'
+  >
+    {Array.from({ length: rows }, (_, index) => (
+      <div
+        key={index}
+        className='flex min-w-0 flex-col gap-3 rounded-xl border p-4'
+      >
+        <Skeleton className='aspect-[21/9] w-full rounded-lg' />
+        <Skeleton className='h-5 w-4/5' />
+        <Skeleton className='h-3 w-full' />
+        <div className='flex items-center gap-2'>
+          <Skeleton className='size-6 rounded-md' />
+          <Skeleton className='h-3 w-24' />
+          <Skeleton className='ms-auto h-5 w-16 rounded-full' />
+        </div>
+      </div>
     ))}
   </div>
 );

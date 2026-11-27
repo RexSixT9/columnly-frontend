@@ -8,10 +8,12 @@ import {
   FileTextIcon,
 } from 'lucide-react';
 
-import BlogTable from '@/components/BlogTable';
-import { columns } from '@/components/blog-table-columns';
+import { AdminBlogList } from '@/components/AdminBlogList';
 import { PageHeader } from '@/components/PageHeader';
-import { TableSkeleton } from '@/components/feedback/ContentSkeletons';
+import {
+  AdminBlogListSkeleton,
+  TableSkeleton,
+} from '@/components/feedback/ContentSkeletons';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -25,6 +27,7 @@ import {
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -126,42 +129,51 @@ export const Blogs = () => {
         description='Create, edit, publish, and manage every article.'
       />
 
-      <div className='overflow-x-auto'>
-        {isLoading ? (
-          <TableSkeleton rows={Math.min(currentLimit, 10)} />
-        ) : blogs.length === 0 && total > 0 ? (
-          <Empty className='py-12'>
-            <EmptyHeader>
-              <EmptyMedia variant='icon'>
-                <FileTextIcon />
-              </EmptyMedia>
-              <EmptyTitle>No blogs on this page</EmptyTitle>
-              <EmptyDescription>
-                The page you requested is no longer available. Return to the
-                first page to continue browsing.
-              </EmptyDescription>
-            </EmptyHeader>
-            <Button
-              variant='outline'
-              onClick={() => goToPage(0)}
-            >
-              Go to first page
-            </Button>
-          </Empty>
-        ) : (
-          <BlogTable
-            columns={columns}
-            data={blogs}
-          />
-        )}
-      </div>
+      {isLoading ? (
+        <>
+          <div className='hidden min-w-0 md:block'>
+            <TableSkeleton rows={Math.min(currentLimit, 10)} />
+          </div>
+          <div className='min-w-0 md:hidden'>
+            <AdminBlogListSkeleton rows={Math.min(currentLimit, 10)} />
+          </div>
+        </>
+      ) : blogs.length === 0 ? (
+        <Empty className='min-w-0 py-12'>
+          <EmptyHeader>
+            <EmptyMedia variant='icon'>
+              <FileTextIcon />
+            </EmptyMedia>
+            <EmptyTitle>
+              {total > 0 ? 'No blogs on this page' : 'No blogs yet'}
+            </EmptyTitle>
+            <EmptyDescription>
+              {total > 0
+                ? 'The page you requested is no longer available. Return to the first page to continue browsing.'
+                : 'Articles will appear here once you create and publish them.'}
+            </EmptyDescription>
+          </EmptyHeader>
+          {total > 0 ? (
+            <EmptyContent>
+              <Button
+                variant='outline'
+                onClick={() => goToPage(0)}
+              >
+                Go to first page
+              </Button>
+            </EmptyContent>
+          ) : null}
+        </Empty>
+      ) : (
+        <AdminBlogList blogs={blogs} />
+      )}
 
-      <div className='flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
         <p className='text-sm font-medium text-muted-foreground'>
           Showing {showingFrom} - {showingTo} of {total} blogs
         </p>
 
-        <div className='flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto sm:gap-8'>
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6'>
           <FieldGroup className='w-auto gap-2'>
             <Field className='flex-row items-center gap-2'>
               <FieldLabel htmlFor='blogs-limit'>Blogs per page:</FieldLabel>
@@ -193,52 +205,54 @@ export const Blogs = () => {
             </Field>
           </FieldGroup>
 
-          <span className='text-sm font-medium'>
-            Page {currentPage} of {totalPages}
-          </span>
+          <div className='flex flex-wrap items-center justify-between gap-3 sm:justify-end'>
+            <span className='text-sm font-medium whitespace-nowrap'>
+              Page {currentPage} of {totalPages}
+            </span>
 
-          <div className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={currentPage <= 1 || isLoading}
-              aria-label='First Page'
-              onClick={() => goToPage(0)}
-            >
-              <ChevronsLeftIcon />
-            </Button>
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={currentPage <= 1 || isLoading}
+                aria-label='First Page'
+                onClick={() => goToPage(0)}
+              >
+                <ChevronsLeftIcon />
+              </Button>
 
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={currentPage <= 1 || isLoading}
-              aria-label='Previous Page'
-              onClick={() => goToPage(currentOffset - currentLimit)}
-            >
-              <ChevronLeftIcon />
-            </Button>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={currentPage <= 1 || isLoading}
+                aria-label='Previous Page'
+                onClick={() => goToPage(currentOffset - currentLimit)}
+              >
+                <ChevronLeftIcon />
+              </Button>
 
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={currentPage >= totalPages || isLoading}
-              aria-label='Next Page'
-              onClick={() => goToPage(currentOffset + currentLimit)}
-            >
-              <ChevronRightIcon />
-            </Button>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={currentPage >= totalPages || isLoading}
+                aria-label='Next Page'
+                onClick={() => goToPage(currentOffset + currentLimit)}
+              >
+                <ChevronRightIcon />
+              </Button>
 
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={currentPage >= totalPages || isLoading}
-              aria-label='Last Page'
-              onClick={() =>
-                goToPage(Math.floor((total - 1) / currentLimit) * currentLimit)
-              }
-            >
-              <ChevronsRightIcon />
-            </Button>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={currentPage >= totalPages || isLoading}
+                aria-label='Last Page'
+                onClick={() =>
+                  goToPage(Math.floor((total - 1) / currentLimit) * currentLimit)
+                }
+              >
+                <ChevronsRightIcon />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

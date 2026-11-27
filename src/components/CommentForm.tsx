@@ -4,12 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 
 type CommentFormProps = {
   onSubmit: (content: string) => Promise<boolean> | boolean;
@@ -24,7 +19,6 @@ export const CommentForm = ({
 }: CommentFormProps) => {
   const [content, setContent] = useState('');
   const hasContent = content.trim().length > 0;
-  const isInvalid = content.length > 0 && !hasContent;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -35,12 +29,12 @@ export const CommentForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      className='min-w-0'
+    >
       <FieldGroup className='gap-3'>
-        <Field
-          data-invalid={isInvalid}
-          data-disabled={disabled || isSubmitting}
-        >
+        <Field data-disabled={disabled || isSubmitting}>
           <FieldLabel
             htmlFor='comment-content'
             className='sr-only'
@@ -51,16 +45,11 @@ export const CommentForm = ({
             id='comment-content'
             name='content'
             value={content}
-            maxLength={1000}
             rows={3}
             placeholder='Join the conversation...'
-            aria-invalid={isInvalid}
             disabled={disabled || isSubmitting}
             onChange={(event) => setContent(event.target.value)}
           />
-          <FieldDescription className='self-end text-xs'>
-            {content.length}/1000
-          </FieldDescription>
         </Field>
 
         <div className='flex justify-end'>

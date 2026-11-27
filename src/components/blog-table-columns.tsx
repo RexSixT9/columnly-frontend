@@ -41,7 +41,7 @@ export const columns: ColumnDef<Blog>[] = [
             <div className='mb-1 max-w-[50ch] truncate font-semibold group-hover:underline'>
               {blog.title}
             </div>
-            <p className='line-clamp-2 max-w-[50ch] text-wrap text-muted-foreground'>
+            <p className='line-clamp-2 max-w-[50ch] wrap-anywhere text-wrap text-muted-foreground'>
               {htmlToText(blog.content)}
             </p>
           </div>

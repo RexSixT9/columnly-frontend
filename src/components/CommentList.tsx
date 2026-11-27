@@ -43,7 +43,7 @@ export const CommentList = ({
 
   if (!comments.length) {
     return (
-      <Empty className='py-10'>
+      <Empty className='min-w-0 py-10'>
         <EmptyHeader>
           <EmptyMedia variant='icon'>
             <MessageSquareIcon />
@@ -57,7 +57,7 @@ export const CommentList = ({
   }
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
       {comments.map((comment, index) => (
         <Fragment key={comment._id}>
           <CommentCard

@@ -319,8 +319,8 @@ export const BlogDetail = () => {
             <ArrowLeftIcon />
           </Button>
 
-          <div className='flex flex-col gap-4'>
-            <h1 className='text-3xl leading-tight font-semibold text-balance md:text-4xl'>
+          <div className='flex min-w-0 flex-col gap-4'>
+            <h1 className='min-w-0 text-3xl leading-tight font-semibold wrap-anywhere text-balance md:text-4xl'>
               {blog.title}
             </h1>
 

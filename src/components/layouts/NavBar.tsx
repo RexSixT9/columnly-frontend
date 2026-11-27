@@ -4,9 +4,9 @@ import { Button } from '../ui/button';
 
 const NAV_LINKS = [
   { name: 'Home', path: '/' },
-  { name: 'Blog', path: '/blogs' },
-  { name: 'About', path: '/about' },
-  { name: 'Contact', path: '/contact' },
+  { name: 'Blogs', path: '/blogs' },
+  { name: 'Latest', path: '/latest' },
+  { name: 'Popular', path: '/popular' },
 ] as const;
 
 export const NavBar = ({

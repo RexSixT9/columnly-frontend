@@ -94,7 +94,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
         <CardTitle
           className={cn(
-            'underline-offset-4 hover:underline leading-tight line-clamp-2',
+            'underline-offset-4 hover:underline leading-tight line-clamp-2 wrap-anywhere',
             size === 'default' && 'text-xl @md:text-2xl',
           )}
         >
@@ -103,7 +103,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
         <CardDescription
           className={cn(
-            'line-clamp-2 text-balance',
+            'line-clamp-2 wrap-anywhere text-balance',
             size === 'sm' && '@max-2xs:hidden',
           )}
         >
