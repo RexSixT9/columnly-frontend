@@ -1,4 +1,4 @@
-import type { User } from '@/types';
+import type { ErrorResponse, User } from '@/types';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -16,4 +16,13 @@ export const getReadingTime = (text: string): number => {
   const wordsPerMinute = 150;
 
   return Math.ceil(text.split(' ').length / wordsPerMinute);
+};
+
+export const getErrorMessage = (err: unknown, fallback: string): string => {
+  if (err && typeof err === 'object' && 'message' in err) {
+    const message = (err as ErrorResponse).message;
+    if (message) return message;
+  }
+
+  return fallback;
 };

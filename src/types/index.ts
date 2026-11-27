@@ -80,11 +80,21 @@ export type FieldValidationError = {
 
 export type ErrorCode =
   | 'BadRequest'
+  | 'InvalidInput'
   | 'ValidationError'
   | 'AuthenticationError'
   | 'AuthorizationError'
+  | 'Unauthorized'
+  | 'Forbidden'
+  | 'InvalidCredentials'
+  | 'UserAlreadyExists'
   | 'NotFound'
-  | 'ServerError';
+  | 'Conflict'
+  | 'TooManyRequests'
+  | 'PayloadTooLarge'
+  | 'TokenReuseDetected'
+  | 'ServerError'
+  | 'InternalServerError';
 
 export type ValidationError = {
   code: ErrorCode;
@@ -100,6 +110,8 @@ export interface ActionResponse<T = unknown> {
   ok: boolean;
   err?: ValidationError | ErrorResponse;
   data?: T;
+  /** Session credentials were revoked and the user must sign in again. */
+  requiresLogin?: boolean;
 }
 
 export interface AuthResponse {

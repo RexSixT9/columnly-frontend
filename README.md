@@ -167,7 +167,7 @@ flowchart LR
 1. Route `loader`s fetch data before a page renders; failures bubble to the route error boundary.
 2. Route `action`s submit forms through React Router so validation errors can be returned to the form.
 3. Requests are sent with the `Authorization: Bearer <token>` header when a session exists.
-4. Expired access tokens are renewed through `/auth/refresh-token` using the HTTP-only refresh cookie.
+4. Expired access tokens are renewed through `/auth/refresh-token` using the HTTP-only refresh cookie. That endpoint rotates the cookie; any 401 clears the local session and redirects to `/login`.
 
 ## Project Structure
 
@@ -348,6 +348,10 @@ export const columnlyApi = axios.create({
 ```
 
 `withCredentials: true` is required so the browser sends and receives the HTTP-only `refreshToken` cookie.
+
+The API rotates that cookie on every refresh, so the client must rely on the browser to send it automatically. A replayed/rotated token returns `TokenReuseDetected` and revokes every session; the refresh loader treats any 401 as a sign-out. Changing a password also revokes all sessions, so the settings action clears local credentials and asks the user to sign in again.
+
+Rate-limit errors use `{ code: 'TooManyRequests', message }`; oversized banners return `413 PayloadTooLarge` and are also rejected client-side before upload.
 
 ### Key endpoints used by the UI
 

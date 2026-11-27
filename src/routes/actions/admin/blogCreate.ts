@@ -14,7 +14,6 @@ export const blogCreateAction: ActionFunction = async ({ request }) => {
     const response = await columnlyApi.post('/blogs', formData, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        'Content-Encoding': 'multipart/form-data',
       },
     });
     const responseData = response.data as BlogCreateResponse;

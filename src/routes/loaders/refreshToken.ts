@@ -20,17 +20,17 @@ export const refreshTokenLoader: LoaderFunction = async ({ request }) => {
     return redirect(redirectUri);
   } catch (error) {
     if (error instanceof AxiosError) {
-      const tokenExpired =
-        error.response?.data.message.includes('token expired');
-      if (tokenExpired) {
+      // Any 401 means the refresh cookie is missing, expired, invalid or was
+      // rotated and replayed. In every case the local session is no longer valid.
+      if (error.response?.status === 401) {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('user');
-        return redirect('/login');
+        return redirect(`/login?redirect=${encodeURIComponent(redirectUri)}`);
       }
 
-      throw data(error.response?.data.message || error.message, {
+      throw data(error.response?.data?.message || error.message, {
         status: error.response?.status || error.status,
-        statusText: error.response?.data.code || error.code,
+        statusText: error.response?.data?.code || error.code,
       });
     }
     throw error;

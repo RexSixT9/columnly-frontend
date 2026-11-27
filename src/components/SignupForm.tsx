@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +26,6 @@ import { Loader } from 'lucide-react';
 import type {
   ActionResponse,
   AuthResponse,
-  ErrorResponse,
   ValidationError,
 } from '@/types';
 import { InputPassword } from './InputPassword';
@@ -83,12 +82,6 @@ export const SignupForm = ({
 
     if (!signupResponse.err) return;
 
-    if (signupResponse.err.code === 'AuthorizationError') {
-      const authorizationError = signupResponse.err as ErrorResponse;
-
-      toast.error(authorizationError.message);
-    }
-
     if (signupResponse.err.code === 'ValidationError') {
       const validationError = signupResponse.err as ValidationError;
 
@@ -105,7 +98,15 @@ export const SignupForm = ({
           { shouldFocus: true },
         );
       });
+      return;
     }
+
+    toast.error(
+      getErrorMessage(
+        signupResponse.err,
+        'Unable to create your account. Please try again.',
+      ),
+    );
   }, [signupResponse, form, navigate]);
 
   const onSubmit = useCallback(

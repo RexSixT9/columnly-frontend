@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/tooltip';
 
 import { GalleryThumbnailsIcon, XIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { Tiptap } from './Tiptap';
 
 type BlogFormData = {
@@ -68,16 +69,17 @@ export const BlogForm: React.FC<BlogFormProps> = ({
                     className='sr-only'
                     accept='image/jpg, image/jpeg, image/png, image/webp'
                     onChange={(e) => {
-                      if (!e.target.files || e.target.files.length === 0)
-                        return;
+                      const file = e.target.files?.[0];
+                      if (!file) return;
 
-                      setData((prev) => ({
-                        ...prev,
-                        banner_image: e.target.files?.[0],
-                      }));
-                      setBannerPreview(
-                        URL.createObjectURL(e.target.files?.[0]),
-                      );
+                      if (file.size > 2 * 1024 * 1024) {
+                        toast.error('Banner image must be less than 2MB.');
+                        e.target.value = '';
+                        return;
+                      }
+
+                      setData((prev) => ({ ...prev, banner_image: file }));
+                      setBannerPreview(URL.createObjectURL(file));
                     }}
                   />
                 </Label>

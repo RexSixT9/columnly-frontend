@@ -1,11 +1,32 @@
+import { useEffect } from 'react';
 import { useFetcher } from 'react-router';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 import { BlogForm } from '@/components/BlogForm';
+
+import type { ActionResponse, BlogCreateResponse } from '@/types';
 
 export const BlogCreate = () => {
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state === 'submitting';
+  const result = fetcher.data as
+    | ActionResponse<BlogCreateResponse>
+    | undefined;
+
+  useEffect(() => {
+    if (!result) return;
+
+    if (result.ok) {
+      toast.success('Blog post created successfully!', {
+        description: 'Check the blog list for your new post.',
+      });
+      return;
+    }
+
+    toast.error(getErrorMessage(result.err, 'Failed to create blog post.'), {
+      description: 'Please try again.',
+    });
+  }, [result]);
 
   return (
     <div
@@ -25,21 +46,9 @@ export const BlogCreate = () => {
           formData.append('banner_image', banner_image);
           formData.append('status', status);
 
-          const submitPromise = fetcher.submit(formData, {
+          void fetcher.submit(formData, {
             method: 'post',
             encType: 'multipart/form-data',
-          });
-
-          toast.promise(submitPromise, {
-            loading: 'Creating blog post...',
-            success: {
-              message: 'Blog post created successfully!',
-              description: 'Check the blog list for your new post.',
-            },
-            error: {
-              message: 'Failed to create blog post.',
-              description: 'Please try again.',
-            },
           });
         }}
       />

@@ -15,21 +15,24 @@ export const useLogout = () => {
       return;
     }
 
-    const response = await columnlyApi.post(
-      '/auth/logout',
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
+    try {
+      await columnlyApi.post(
+        '/auth/logout',
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+          withCredentials: true,
         },
-        withCredentials: true,
-      },
-    );
-
-    if (response.status >= 400) return;
-
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('user');
+      );
+    } catch {
+      // The cookie may already be gone, the token expired, or the request was
+      // rate-limited. Clear local session state regardless.
+    } finally {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('user');
+    }
 
     if (location.pathname !== '/') {
       window.location.reload();

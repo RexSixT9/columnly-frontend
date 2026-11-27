@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -95,7 +95,12 @@ export const LoginForm = ({
           { shouldFocus: true },
         );
       });
+      return;
     }
+
+    toast.error(
+      getErrorMessage(loginResponse.err, 'Unable to sign in. Please try again.'),
+    );
   }, [loginResponse, navigate, form]);
 
   const onSubmit = useCallback(async (value: z.infer<typeof formSchema>) => {

@@ -259,9 +259,15 @@ const PasswordSettingsForm = () => {
   const loading = fetcher.state !== 'idle';
 
   useEffect(() => {
-    if (data && data.ok) {
-      toast.success('Password updated successfully');
+    if (!data?.ok) return;
+
+    if (data.requiresLogin) {
+      toast.success('Password updated. Please sign in again.');
+      window.location.assign('/login');
+      return;
     }
+
+    toast.success('Password updated successfully');
   }, [data]);
 
   const form = useForm<z.infer<typeof passwordFormSchema>>({

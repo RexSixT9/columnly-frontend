@@ -6,7 +6,10 @@ import type { ActionFunction } from 'react-router';
 import { AxiosError } from 'axios';
 
 export const settingsAction: ActionFunction = async ({ request }) => {
-  const data = await request.json();
+  const data = (await request.json()) as Record<string, unknown>;
+  delete data.confirmPassword;
+  const passwordChanged =
+    typeof data.password === 'string' && data.password.length > 0;
 
   const accessToken = localStorage.getItem('accessToken');
   if (!accessToken) return redirect('/');
@@ -33,9 +36,17 @@ export const settingsAction: ActionFunction = async ({ request }) => {
 
     localStorage.setItem('user', JSON.stringify(safeUser));
 
+    if (passwordChanged) {
+      // The API revokes all refresh tokens and clears the cookie on password
+      // change, so this browser can no longer renew its access token.
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('user');
+    }
+
     return {
       ok: true,
       data: responseData,
+      requiresLogin: passwordChanged,
     };
   } catch (error) {
     if (error instanceof AxiosError) {
