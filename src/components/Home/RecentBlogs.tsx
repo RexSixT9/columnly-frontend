@@ -1,10 +1,11 @@
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useNavigation } from 'react-router';
 import { motion } from 'motion/react';
 
 import { cn, getUsername } from '@/lib/utils';
 import type { Variants } from 'motion/react';
 import type { HomeLoaderResponse } from '@/routes/loaders/user/home';
 import { BlogCard } from '@/components/BlogCard';
+import { BlogGridSkeleton } from '@/components/feedback/ContentSkeletons';
 import {
   Empty,
   EmptyDescription,
@@ -38,7 +39,10 @@ const RecentBlogs = ({
   ...props
 }: React.ComponentProps<'section'>) => {
   const { recentBlogs } = useLoaderData<HomeLoaderResponse>();
+  const navigation = useNavigation();
   const blogs = recentBlogs?.blogs ?? [];
+  const isLoading =
+    navigation.state === 'loading' && navigation.location?.pathname === '/';
   const isEmpty = blogs.length === 0;
 
   return (
@@ -58,7 +62,12 @@ const RecentBlogs = ({
           Recent Blogs
         </motion.h2>
 
-        {isEmpty ? (
+        {isLoading ? (
+          <BlogGridSkeleton
+            count={4}
+            layout='recent'
+          />
+        ) : isEmpty ? (
           <Empty className='py-12'>
             <EmptyHeader>
               <EmptyMedia variant='icon'>

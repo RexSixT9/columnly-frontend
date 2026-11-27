@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useFetcher } from 'react-router';
 import { toast } from 'sonner';
-import { cn, getErrorMessage } from '@/lib/utils';
+
+import { getErrorMessage } from '@/lib/utils';
 import { BlogForm } from '@/components/BlogForm';
+import { PageHeader } from '@/components/PageHeader';
 
 import type { ActionResponse, BlogCreateResponse } from '@/types';
 
@@ -29,13 +31,14 @@ export const BlogCreate = () => {
   }, [result]);
 
   return (
-    <div
-      className={cn(
-        'max-w-3xl w-full mx-auto p-4',
-        isSubmitting && 'pointer-events-none opacity-70',
-      )}
-    >
+    <div className='mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6'>
+      <PageHeader
+        title='Create Blog'
+        description='Write, save a draft, or publish your next article.'
+      />
+
       <BlogForm
+        isSubmitting={isSubmitting}
         onSubmit={({ title, content, banner_image }, status) => {
           if (!banner_image)
             return toast.error('Please upload a banner image.');

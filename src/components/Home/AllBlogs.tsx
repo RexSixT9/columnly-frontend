@@ -1,8 +1,9 @@
-import { useLoaderData, Link } from 'react-router';
+import { useLoaderData, useNavigation, Link } from 'react-router';
 import { motion } from 'motion/react';
 import { cn, getUsername } from '@/lib/utils';
 
 import { BlogCard } from '@/components/BlogCard';
+import { BlogGridSkeleton } from '@/components/feedback/ContentSkeletons';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -40,7 +41,10 @@ const AllBlogs = ({
   ...props
 }: React.ComponentProps<'section'>) => {
   const { allBlogs } = useLoaderData<HomeLoaderResponse>();
+  const navigation = useNavigation();
   const blogs = allBlogs?.blogs ?? [];
+  const isLoading =
+    navigation.state === 'loading' && navigation.location?.pathname === '/';
   const isEmpty = blogs.length === 0;
 
   return (
@@ -60,7 +64,9 @@ const AllBlogs = ({
           All Blogs
         </motion.h2>
 
-        {isEmpty ? (
+        {isLoading ? (
+          <BlogGridSkeleton count={6} />
+        ) : isEmpty ? (
           <Empty className='py-12'>
             <EmptyHeader>
               <EmptyMedia variant='icon'>

@@ -1,207 +1,258 @@
-import { useLoaderData, useFetcher } from 'react-router';
-import { useCallback, useState } from 'react';
-
-import BlogTable from '@/components/BlogTable';
-import { columns } from '@/components/blog-table-columns';
-import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-
+import { useCallback, useEffect } from 'react';
+import { useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
-  Loader2Icon,
+  FileTextIcon,
 } from 'lucide-react';
 
-import type { Blog, PaginatedResponse } from '@/types';
-import { Label } from '@/components/ui/label';
-type paginateTo = 'first' | 'prev' | 'next' | 'last' | null;
+import BlogTable from '@/components/BlogTable';
+import { columns } from '@/components/blog-table-columns';
+import { PageHeader } from '@/components/PageHeader';
+import { TableSkeleton } from '@/components/feedback/ContentSkeletons';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 
-const LIMIT = [5, 10, 20, 50, 100];
+import {
+  DEFAULT_BLOGS_LIMIT,
+  MAX_BLOGS_LIMIT,
+} from '@/routes/loaders/admin/blogs';
+import type { Blog, PaginatedResponse } from '@/types';
+
+const LIMIT = [5, 10, 20, 50];
 
 export const Blogs = () => {
-  const fetcher = useFetcher();
+  const navigation = useNavigation();
   const loaderData = useLoaderData() as PaginatedResponse<Blog, 'blogs'>;
-  const fetcherData = fetcher.data as PaginatedResponse<Blog, 'blogs'>;
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const { offset, limit, total, blogs } = fetcherData || loaderData;
+  const { blogs, total } = loaderData;
+  const currentLimit =
+    Number.isInteger(loaderData.limit) && loaderData.limit > 0
+      ? loaderData.limit
+      : DEFAULT_BLOGS_LIMIT;
+  const currentOffset =
+    Number.isInteger(loaderData.offset) && loaderData.offset >= 0
+      ? loaderData.offset
+      : 0;
 
-  const [currentLimit, setCurrentLimit] = useState(limit);
-  const [currentOffset, setCurrentOffset] = useState(offset);
-  const [paginateTo, setPaginateTo] = useState<paginateTo>(null);
-
-  const isPaginating =
-    fetcher.state === 'loading' &&
-    fetcher.formMethod === 'GET' &&
-    fetcher.formAction === '/admin/blogs';
+  const limitOptions = [...new Set([...LIMIT, currentLimit])].sort(
+    (a, b) => a - b,
+  );
+  const totalPages = total === 0 ? 1 : Math.ceil(total / currentLimit);
+  const currentPage =
+    total === 0
+      ? 1
+      : Math.min(totalPages, Math.floor(currentOffset / currentLimit) + 1);
 
   const showingFrom = total === 0 ? 0 : currentOffset + 1;
-  const showingTo =
-    total === 0 ? 0 : Math.min(total, currentOffset + currentLimit);
+  const showingTo = Math.min(total, currentOffset + currentLimit);
+  const isLoading = navigation.state === 'loading';
 
-  const submitPage = useCallback(
-    (nextOffset: number, nextLimit = currentLimit) => {
-      const searchParams = new URLSearchParams();
-      searchParams.set('limit', String(nextLimit));
-      searchParams.set('offset', String(nextOffset));
-      fetcher.submit(searchParams, { method: 'get', action: '/admin/blogs' });
+  // Keep the URL as the source of truth. This also repairs manually entered
+  // or stale pagination values before the table is shown.
+  useEffect(() => {
+    const nextParams = new URLSearchParams(searchParams);
+    let changed = false;
+
+    if (searchParams.get('limit') !== String(currentLimit)) {
+      nextParams.set('limit', String(currentLimit));
+      changed = true;
+    }
+    if (searchParams.get('offset') !== String(currentOffset)) {
+      nextParams.set('offset', String(currentOffset));
+      changed = true;
+    }
+
+    if (changed) {
+      setSearchParams(nextParams, {
+        replace: true,
+        preventScrollReset: true,
+      });
+    }
+  }, [currentLimit, currentOffset, searchParams, setSearchParams]);
+
+  const goToPage = useCallback(
+    (offset: number, limit = currentLimit) => {
+      const safeLimit = Math.min(
+        MAX_BLOGS_LIMIT,
+        Math.max(1, Math.trunc(limit)),
+      );
+      const lastOffset =
+        total === 0 ? 0 : Math.floor((total - 1) / safeLimit) * safeLimit;
+      const safeOffset = Math.max(0, Math.min(offset, lastOffset));
+      const nextParams = new URLSearchParams(searchParams);
+
+      nextParams.set('limit', String(safeLimit));
+      nextParams.set('offset', String(safeOffset));
+      setSearchParams(nextParams, { preventScrollReset: true });
     },
-    [currentLimit, fetcher],
+    [currentLimit, searchParams, setSearchParams, total],
   );
 
-  const totalPages = total === 0 ? 0 : Math.ceil(total / currentLimit);
-  const currentPage =
-    total === 0 ? 0 : Math.floor(currentOffset / currentLimit) + 1;
+  const handleLimitChange = useCallback(
+    (value: string) => {
+      const nextLimit = Number(value);
+      if (!Number.isInteger(nextLimit) || nextLimit < 1) return;
+
+      // Preserve the first visible item's page when the page size changes.
+      goToPage(Math.floor(currentOffset / nextLimit) * nextLimit, nextLimit);
+    },
+    [currentOffset, goToPage],
+  );
 
   return (
-    <div className='container flex flex-col gap-4 p-4'>
-      <h2 className='text-2xl font-semibold'>All Blogs</h2>
+    <div className='container flex flex-col gap-6 p-4 sm:p-6'>
+      <PageHeader
+        title='All Blogs'
+        description='Create, edit, publish, and manage every article.'
+      />
 
       <div className='overflow-x-auto'>
-        <BlogTable columns={columns} data={blogs} />
+        {isLoading ? (
+          <TableSkeleton rows={Math.min(currentLimit, 10)} />
+        ) : blogs.length === 0 && total > 0 ? (
+          <Empty className='py-12'>
+            <EmptyHeader>
+              <EmptyMedia variant='icon'>
+                <FileTextIcon />
+              </EmptyMedia>
+              <EmptyTitle>No blogs on this page</EmptyTitle>
+              <EmptyDescription>
+                The page you requested is no longer available. Return to the
+                first page to continue browsing.
+              </EmptyDescription>
+            </EmptyHeader>
+            <Button
+              variant='outline'
+              onClick={() => goToPage(0)}
+            >
+              Go to first page
+            </Button>
+          </Empty>
+        ) : (
+          <BlogTable
+            columns={columns}
+            data={blogs}
+          />
+        )}
       </div>
 
-      <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
-        <div className='text-sm text-muted-foreground flex-1 font-medium'>
+      <div className='flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
+        <p className='text-sm font-medium text-muted-foreground'>
           Showing {showingFrom} - {showingTo} of {total} blogs
-        </div>
+        </p>
 
-        <div className='flex flex-wrap items-center gap-3 sm:gap-8 justify-end w-full sm:w-auto'>
-          <div className='flex items-center gap-2'>
-            <Label
-              htmlFor='limit'
-              className='text-sm font-medium'
-            >
-              Blogs per page:
-            </Label>
-            <Select
-              value={currentLimit.toString()}
-              onValueChange={(value) => {
-                const LimitN = Number(value);
-                setPaginateTo(null);
-                const onLastPage =
-                  total > 0 && currentOffset + currentLimit >= total;
-                const newOffset = onLastPage
-                  ? Math.max(0, total - (total % LimitN || LimitN))
-                  : 0;
-
-                setCurrentOffset(newOffset);
-                setCurrentLimit(LimitN);
-                submitPage(newOffset, LimitN);
-              }}
-            >
-              <SelectTrigger
-                className='w-20'
-                id='limit'
-                size='sm'
+        <div className='flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto sm:gap-8'>
+          <FieldGroup className='w-auto gap-2'>
+            <Field className='flex-row items-center gap-2'>
+              <FieldLabel htmlFor='blogs-limit'>Blogs per page:</FieldLabel>
+              <Select
+                value={String(currentLimit)}
+                onValueChange={handleLimitChange}
+                disabled={isLoading}
               >
-                <SelectValue placeholder='Limit' />
-              </SelectTrigger>
-              <SelectContent side='top'>
-                {LIMIT.map((l) => (
-                  <SelectItem
-                    key={l}
-                    value={l.toString()}
-                  >
-                    {l}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                <SelectTrigger
+                  className='w-20'
+                  id='blogs-limit'
+                  size='sm'
+                >
+                  <SelectValue placeholder='Limit' />
+                </SelectTrigger>
+                <SelectContent side='top'>
+                  <SelectGroup>
+                    {limitOptions.map((limit) => (
+                      <SelectItem
+                        key={limit}
+                        value={String(limit)}
+                      >
+                        {limit}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          </FieldGroup>
 
-          <div className='hidden sm:flex items-center justify-center gap-2 text-sm font-medium'>
+          <span className='text-sm font-medium'>
             Page {currentPage} of {totalPages}
-          </div>
+          </span>
 
           <div className='flex items-center gap-2'>
             <Button
               variant='outline'
-              className='flex size-8 items-center justify-center p-0'
-              disabled={currentPage <= 1}
+              size='icon-sm'
+              disabled={currentPage <= 1 || isLoading}
               aria-label='First Page'
-              onClick={() => {
-                setCurrentOffset(0);
-                setPaginateTo('first');
-                submitPage(0);
-              }}
+              onClick={() => goToPage(0)}
             >
-              {isPaginating && paginateTo === 'first' ? (
-                <Loader2Icon className='animate-spin' />
-              ) : (
-                <ChevronsLeftIcon />
-              )}
+              <ChevronsLeftIcon />
             </Button>
 
             <Button
               variant='outline'
-              className='flex size-8 items-center justify-center p-0'
-              disabled={currentPage <= 1}
+              size='icon-sm'
+              disabled={currentPage <= 1 || isLoading}
               aria-label='Previous Page'
-              onClick={() => {
-                const nextOffset = Math.max(0, currentOffset - currentLimit);
-                setCurrentOffset(nextOffset);
-                setPaginateTo('prev');
-                submitPage(nextOffset);
-              }}
+              onClick={() => goToPage(currentOffset - currentLimit)}
             >
-              {isPaginating && paginateTo === 'prev' ? (
-                <Loader2Icon className='animate-spin' />
-              ) : (
-                <ChevronLeftIcon />
-              )}
+              <ChevronLeftIcon />
             </Button>
 
             <Button
               variant='outline'
-              className='flex size-8 items-center justify-center p-0'
-              disabled={currentPage >= totalPages}
+              size='icon-sm'
+              disabled={currentPage >= totalPages || isLoading}
               aria-label='Next Page'
-              onClick={() => {
-                const nextOffset = currentOffset + currentLimit;
-                setCurrentOffset(nextOffset);
-                setPaginateTo('next');
-                submitPage(nextOffset);
-              }}
+              onClick={() => goToPage(currentOffset + currentLimit)}
             >
-              {isPaginating && paginateTo === 'next' ? (
-                <Loader2Icon className='animate-spin' />
-              ) : (
-                <ChevronRightIcon />
-              )}
+              <ChevronRightIcon />
             </Button>
 
             <Button
               variant='outline'
-              className='flex size-8 items-center justify-center p-0'
-              disabled={currentPage >= totalPages}
+              size='icon-sm'
+              disabled={currentPage >= totalPages || isLoading}
               aria-label='Last Page'
-              onClick={() => {
-                const nextOffset = Math.max(
-                  0,
-                  total - (total % currentLimit || currentLimit),
-                );
-                setCurrentOffset(nextOffset);
-                setPaginateTo('last');
-                submitPage(nextOffset);
-              }}
+              onClick={() =>
+                goToPage(Math.floor((total - 1) / currentLimit) * currentLimit)
+              }
             >
-              {isPaginating && paginateTo === 'last' ? (
-                <Loader2Icon className='animate-spin' />
-              ) : (
-                <ChevronsRightIcon />
-              )}
+              <ChevronsRightIcon />
             </Button>
           </div>
         </div>
       </div>
+
+      {isLoading && (
+        <span
+          className='sr-only'
+          role='status'
+          aria-live='polite'
+        >
+          <Spinner />
+          Loading blogs
+        </span>
+      )}
     </div>
   );
 };

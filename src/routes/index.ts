@@ -20,7 +20,6 @@ import { Dashboard } from '@/pages/admin/Dashboard';
 import dashboardLoader from './loaders/admin/dashboard';
 import { blogEditAction } from './actions/admin/blogEdit';
 import { blogsAction } from './actions/admin/blogsAction';
-import { allUsersAction } from './actions/admin/users';
 import allBlogsLoader from './loaders/admin/blogs';
 import allCommentsLoader from './loaders/admin/comments';
 import { Comments } from '@/pages/admin/Comments';
@@ -30,6 +29,8 @@ import { BlogCreate } from '@/pages/admin/BlogCreate';
 import { blogCreateAction } from './actions/admin/blogCreate';
 import { BlogEdit } from '@/pages/admin/BlogEdit';
 import RouteFallback from '@/components/RouteFallback';
+import blogDetailWithCommentsLoader from './loaders/user/blogDetailWithComments';
+import { blogStatusAction } from './actions/admin/blogStatus';
 
 const routes = [
   {
@@ -49,6 +50,7 @@ const routes = [
   {
     path: '/',
     Component: RootLayout,
+    ErrorBoundary: RootErrorBoundary,
     children: [
       {
         index: true,
@@ -63,7 +65,7 @@ const routes = [
       {
         path: 'blogs/:slug',
         Component: BlogDetail,
-        loader: blogDetailLoader,
+        loader: blogDetailWithCommentsLoader,
       },
     ],
   },
@@ -106,6 +108,10 @@ const routes = [
         },
       },
       {
+        path: 'blogs/:slug/status',
+        action: blogStatusAction,
+      },
+      {
         path: 'comments',
         Component: Comments,
         loader: allCommentsLoader,
@@ -117,7 +123,6 @@ const routes = [
         path: 'users',
         Component: Users,
         loader: allUsersLoader,
-        action: allUsersAction,
         handle: {
           breadcrumb: 'Users',
         },

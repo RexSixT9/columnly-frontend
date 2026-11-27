@@ -26,7 +26,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { AtSignIcon, MailIcon } from 'lucide-react';
 
 import type { DialogProps } from '@radix-ui/react-dialog';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field';
 import type { ActionResponse } from '@/types';
 import { toast } from 'sonner';
 
@@ -110,80 +117,93 @@ const ProfileSettingsForm = () => {
         </p>
         <Separator className='my-5' />
       </div>
-      <div className='grid gap-4 items-start lg:grid-cols-[1fr_2fr]'>
-        <div
-          className={cn(
-            'text-sm leading-none font-medium',
-            (form.formState.errors.firstName ||
-              form.formState.errors.lastName) &&
-              'text-destructive',
-          )}
+      <FieldGroup className='gap-4'>
+        <FieldSet
+          className='grid items-start gap-4 lg:grid-cols-[1fr_2fr]'
+          data-disabled={loading}
         >
-          Name
-        </div>
-        <div className='grid gap-4 md:grid-cols-2'>
-          <Controller
-            control={form.control}
-            name='firstName'
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel
-                  htmlFor='firstName'
-                  className='md:sr-only'
-                >
-                  First Name
-                </FieldLabel>
-                <Input
-                  type='text'
-                  {...field}
-                  id='firstName'
-                  aria-invalid={fieldState.invalid}
-                  placeholder='John'
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+          <FieldLegend
+            variant='label'
+            className={cn(
+              'mb-0 text-sm leading-none font-medium',
+              (form.formState.errors.firstName ||
+                form.formState.errors.lastName) &&
+                'text-destructive',
             )}
-          />
-          <Controller
-            control={form.control}
-            name='lastName'
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel
-                  htmlFor='lastName'
-                  className='md:sr-only'
-                >
-                  Last Name
-                </FieldLabel>
-                <Input
-                  {...field}
-                  type='text'
-                  id='lastName'
-                  aria-invalid={fieldState.invalid}
-                  placeholder='Doe'
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
-        </div>
-      </div>
-      <Separator className='my-5' />
-      <Controller
-        defaultValue={user?.email}
-        control={form.control}
-        name='email'
-        render={({ field, fieldState }) => (
-          <Field
-            data-invalid={fieldState.invalid}
-            className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
           >
-            <FieldLabel htmlFor='email'>Email</FieldLabel>
-            <div className='flex flex-col gap-2'>
+            Name
+          </FieldLegend>
+          <div className='grid gap-4 md:grid-cols-2'>
+            <Controller
+              control={form.control}
+              name='firstName'
+              render={({ field, fieldState }) => (
+                <Field
+                  data-invalid={fieldState.invalid}
+                  data-disabled={loading}
+                >
+                  <FieldLabel
+                    htmlFor='firstName'
+                    className='md:sr-only'
+                  >
+                    First Name
+                  </FieldLabel>
+                  <Input
+                    type='text'
+                    {...field}
+                    id='firstName'
+                    aria-invalid={fieldState.invalid}
+                    placeholder='John'
+                    disabled={loading}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name='lastName'
+              render={({ field, fieldState }) => (
+                <Field
+                  data-invalid={fieldState.invalid}
+                  data-disabled={loading}
+                >
+                  <FieldLabel
+                    htmlFor='lastName'
+                    className='md:sr-only'
+                  >
+                    Last Name
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    type='text'
+                    id='lastName'
+                    aria-invalid={fieldState.invalid}
+                    placeholder='Doe'
+                    disabled={loading}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+        </FieldSet>
+        <Separator className='my-1' />
+        <Controller
+          defaultValue={user?.email}
+          control={form.control}
+          name='email'
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={fieldState.invalid}
+              data-disabled={loading}
+              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
+            >
+              <FieldLabel htmlFor='email'>Email</FieldLabel>
               <div className='relative'>
                 <MailIcon
                   className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
@@ -196,25 +216,25 @@ const ProfileSettingsForm = () => {
                   aria-invalid={fieldState.invalid}
                   placeholder='john.doe@example.com'
                   className='ps-10'
+                  disabled={loading}
                 />
               </div>
-            </div>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
       <Separator className='my-5' />
-      <Controller
-        defaultValue={user?.username}
-        control={form.control}
-        name='username'
-        render={({ field, fieldState }) => (
-          <Field
-            data-invalid={fieldState.invalid}
-            className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
-          >
-            <FieldLabel htmlFor='username'>Username</FieldLabel>
-            <div className='flex flex-col gap-2'>
+        <Controller
+          defaultValue={user?.username}
+          control={form.control}
+          name='username'
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={fieldState.invalid}
+              data-disabled={loading}
+              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
+            >
+              <FieldLabel htmlFor='username'>Username</FieldLabel>
               <div className='relative'>
                 <AtSignIcon
                   className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
@@ -227,13 +247,14 @@ const ProfileSettingsForm = () => {
                   aria-invalid={fieldState.invalid}
                   placeholder='john.doe'
                   className='ps-10'
+                  disabled={loading}
                 />
               </div>
-            </div>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
       <Separator className='my-5' />
       <div className='flex justify-end gap-3'>
         <Button
@@ -301,51 +322,57 @@ const PasswordSettingsForm = () => {
         <Separator className='my-5' />
       </div>
 
-      <Controller
-        control={form.control}
-        name='password'
-        render={({ field, fieldState }) => (
-          <Field
-            data-invalid={fieldState.invalid}
-            className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
-          >
-            <FieldLabel htmlFor='new-password'>New Password</FieldLabel>
-            <div className='flex flex-col gap-2'>
+      <FieldGroup className='gap-4'>
+        <Controller
+          control={form.control}
+          name='password'
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={fieldState.invalid}
+              data-disabled={loading}
+              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
+            >
+              <FieldLabel htmlFor='new-password'>New Password</FieldLabel>
               <InputPassword
                 {...field}
                 id='new-password'
                 autoComplete='new-password'
                 aria-invalid={fieldState.invalid}
                 placeholder='••••••••'
+                disabled={loading}
               />
-            </div>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
-      <Separator className='my-5' />
-      <Controller
-        control={form.control}
-        name='confirmPassword'
-        render={({ field, fieldState }) => (
-          <Field
-            data-invalid={fieldState.invalid}
-            className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
-          >
-            <FieldLabel htmlFor='confirm-password'>Confirm Password</FieldLabel>
-            <div className='flex flex-col gap-2'>
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} />
+              )}
+            </Field>
+          )}
+        />
+        <Separator className='my-1' />
+        <Controller
+          control={form.control}
+          name='confirmPassword'
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={fieldState.invalid}
+              data-disabled={loading}
+              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
+            >
+              <FieldLabel htmlFor='confirm-password'>Confirm Password</FieldLabel>
               <InputPassword
                 {...field}
                 id='confirm-password'
                 autoComplete='new-password'
                 aria-invalid={fieldState.invalid}
                 placeholder='••••••••'
+                disabled={loading}
               />
-            </div>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} />
+              )}
+            </Field>
+          )}
+        />
+      </FieldGroup>
       <Separator className='my-5' />
       <div className='flex justify-end gap-3'>
         <Button
@@ -376,7 +403,9 @@ const SettingsDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-4xl'>
         <DialogHeader>
-          <DialogTitle className='text-2xl'>Settings</DialogTitle>
+          <DialogTitle>
+            <h2 className='text-2xl'>Settings</h2>
+          </DialogTitle>
           <DialogDescription className='sr-only'>
             Manage your profile and password settings.
           </DialogDescription>

@@ -39,7 +39,7 @@ const TopAppBar = ({ className, ...props }: React.ComponentProps<'header'>) => {
               to='/admin/blogs/create'
               viewTransition
             >
-              <PlusIcon className='me-1' />
+              <PlusIcon data-icon='inline-start' />
               Create Blog
             </Link>
           </Button>

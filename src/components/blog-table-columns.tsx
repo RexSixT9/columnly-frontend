@@ -28,7 +28,7 @@ export const columns: ColumnDef<Blog>[] = [
         >
           <figure className='h-17 w-30 shrink-0 overflow-hidden rounded-md'>
             <img
-              className='h-full w-full object-cover'
+              className='size-full object-cover'
               alt={blog.title}
               width={blog.banner.width}
               height={blog.banner.height}

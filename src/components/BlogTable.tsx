@@ -4,7 +4,15 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { motion } from 'motion/react';
+import { FileQuestionIcon } from 'lucide-react';
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import {
   Table,
   TableBody,
@@ -103,9 +111,19 @@ const BlogTable = <TData, TValue>({
           <TableRow>
             <TableCell
               colSpan={columns.length}
-              className='h-24 text-center'
+              className='p-0'
             >
-              No data available
+              <Empty className='border-none py-10'>
+                <EmptyHeader>
+                  <EmptyMedia variant='icon'>
+                    <FileQuestionIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>No blogs found</EmptyTitle>
+                  <EmptyDescription>
+                    There is nothing to display here yet.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             </TableCell>
           </TableRow>
         )}

@@ -18,7 +18,9 @@ export const Header = ({
   const user = useUser();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Close the mobile menu with Escape (link clicks close it in the handler below).
+  // Link clicks close the menu via the click handler on the panel below;
+  // Escape closes it from anywhere.
+
   useEffect(() => {
     if (!isMenuOpen) return;
 
@@ -45,7 +47,7 @@ export const Header = ({
           id='mobile-navigation'
           onClick={() => setIsMenuOpen(false)}
           className={cn(
-            'grow max-md:absolute max-md:top-16 max-md:left-0 max-md:max-h-[calc(100dvh-4rem)] max-md:w-full max-md:overflow-y-auto max-md:border-b max-md:bg-background md:flex md:items-center md:justify-between',
+            'grow max-md:absolute max-md:top-16 max-md:left-0 max-md:max-h-[calc(100dvh-4rem)] max-md:w-full max-md:overflow-y-auto max-md:[scrollbar-gutter:stable] max-md:overscroll-contain max-md:border-b max-md:bg-background md:flex md:items-center md:justify-between',
             !isMenuOpen && 'max-md:hidden',
           )}
         >

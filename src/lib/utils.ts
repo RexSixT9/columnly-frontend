@@ -54,3 +54,66 @@ export const getErrorMessage = (err: unknown, fallback: string): string => {
 
   return fallback;
 };
+
+/** Authorization headers for authenticated API calls made from event handlers. */
+export const getAuthHeaders = (): Record<string, string> => {
+  const token = localStorage.getItem('accessToken');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+type LikeStorageUser = Pick<User, 'email'>;
+
+const getLikedBlogsKey = (user: LikeStorageUser): string =>
+  `columnly:likedBlogs:${user.email}`;
+
+/** Read the locally cached blog likes for the signed-in user. */
+export const getLikedBlogIds = (user: LikeStorageUser): string[] => {
+  if (typeof window === 'undefined') return [];
+
+  try {
+    const stored = localStorage.getItem(getLikedBlogsKey(user));
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+export const isBlogLiked = (user: LikeStorageUser, blogId: string): boolean =>
+  getLikedBlogIds(user).includes(blogId);
+
+/** Cache a like so the button state survives reloads and route changes. */
+export const setBlogLiked = (
+  user: LikeStorageUser,
+  blogId: string,
+  liked: boolean,
+): void => {
+  if (typeof window === 'undefined') return;
+
+  const likedIds = new Set(getLikedBlogIds(user));
+  if (liked) likedIds.add(blogId);
+  else likedIds.delete(blogId);
+
+  try {
+    localStorage.setItem(getLikedBlogsKey(user), JSON.stringify([...likedIds]));
+  } catch {
+    // Storage may be unavailable in private browsing; the current session
+    // still keeps the correct in-memory state.
+  }
+};
+
+/** Extract a backend error code from an Axios-style error. */
+export const getApiErrorCode = (error: unknown): string | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
+
+  const candidate = error as {
+    code?: unknown;
+    response?: { data?: { code?: unknown } };
+  };
+  const responseCode = candidate.response?.data?.code;
+
+  if (typeof responseCode === 'string') return responseCode;
+  return typeof candidate.code === 'string' ? candidate.code : undefined;
+};

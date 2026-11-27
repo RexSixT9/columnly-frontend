@@ -1,38 +1,24 @@
-import React from 'react';
 import { useNavigation } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
 
-import { Loader } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-
-const fadeInOut = {
-  initial: { opacity: 0, translateY: -10 },
-  animate: { opacity: 1, translateY: 0 },
-  exit: { opacity: 0, translateY: -10 },
-};
 
 export const Loading = ({ className }: React.ComponentProps<'div'>) => {
   const navigation = useNavigation();
-  const isLoading = navigation.state === 'loading';
 
-  if (!isLoading) return null;
+  if (navigation.state !== 'loading') return null;
 
   return (
-    <AnimatePresence>
-      {isLoading && (
-        <motion.div
-          {...fadeInOut}
-          className={cn(
-            'fixed left-1/2 -translate-x-1/2 top-21 p-2 bg-muted rounded-full shadow-lg',
-            className,
-          )}
-        >
-          <Loader
-            className='animate-spin'
-            size={32}
-          />
-        </motion.div>
+    <div
+      role='status'
+      aria-label='Loading page'
+      className={cn(
+        'fixed top-20 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-muted px-3 py-2 text-xs text-muted-foreground shadow-md sm:top-21',
+        className,
       )}
-    </AnimatePresence>
+    >
+      <Spinner />
+      Loading
+    </div>
   );
 };

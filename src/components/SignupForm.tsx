@@ -11,12 +11,21 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Field,
   FieldError,
   FieldLabel,
   FieldGroup,
+  FieldLegend,
+  FieldSet,
 } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from 'sonner';
@@ -127,28 +136,44 @@ export const SignupForm = ({
       {...props}
     >
       <Card className='overflow-hidden p-0'>
-        <CardContent className='grid p-0 md:grid-cols-2'>
+        <div className='grid p-0 md:grid-cols-2'>
           <form
             id='signup-form'
-            className='p-6 md:p-8'
+            className='flex flex-col p-6 md:p-8'
             onSubmit={form.handleSubmit(onSubmit)}
           >
-            <div className='flex flex-col gap-6 justify-center'>
-              <div className='flex flex-col items-center text-center'>
+            <CardHeader className='px-0 text-center'>
+              <CardTitle>
                 <h1 className='text-2xl font-semibold'>{SIGNUP_FORM.title}</h1>
-                <p className='text-muted-foreground px-6'>
-                  {SIGNUP_FORM.description}
-                </p>
-              </div>
+              </CardTitle>
+              <CardDescription className='px-6 text-balance'>
+                {SIGNUP_FORM.description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className='flex flex-1 flex-col justify-center gap-6 px-0 py-6'>
               <FieldGroup>
                 <Controller
                   control={form.control}
                   name='role'
-                  render={({ field }) => (
-                    <Field className='grid gap-3'>
-                      <FieldLabel id='register-as-label'>Register as</FieldLabel>
+                  render={({ field, fieldState }) => (
+                    <FieldSet
+                      className={cn(
+                        'grid gap-3',
+                        fieldState.invalid && 'text-destructive',
+                      )}
+                      data-disabled={isLoading}
+                    >
+                      <FieldLegend
+                        variant='label'
+                        id='register-as-label'
+                        className='mb-0'
+                      >
+                        Register as
+                      </FieldLegend>
                       <RadioGroup
                         aria-labelledby='register-as-label'
+                        aria-invalid={fieldState.invalid}
+                        disabled={isLoading}
                         onValueChange={field.onChange}
                         value={field.value}
                         className='grid grid-cols-2 gap-0 border border-input rounded-md p-0.5'
@@ -172,7 +197,10 @@ export const SignupForm = ({
                           </Label>
                         ))}
                       </RadioGroup>
-                    </Field>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </FieldSet>
                   )}
                 />
                 <Controller
@@ -182,6 +210,7 @@ export const SignupForm = ({
                     <Field
                       className='grid gap-3'
                       data-invalid={fieldState.invalid}
+                      data-disabled={isLoading}
                     >
                       <FieldLabel htmlFor='form-email'>Email</FieldLabel>
                       <Input
@@ -190,6 +219,7 @@ export const SignupForm = ({
                         placeholder='you@example.com'
                         autoComplete='email'
                         aria-invalid={fieldState.invalid}
+                        disabled={isLoading}
                       />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -204,6 +234,7 @@ export const SignupForm = ({
                     <Field
                       className='grid gap-3'
                       data-invalid={fieldState.invalid}
+                      data-disabled={isLoading}
                     >
                       <FieldLabel htmlFor='form-password'>Password</FieldLabel>
                       <InputPassword
@@ -212,6 +243,7 @@ export const SignupForm = ({
                         autoComplete='new-password'
                         aria-invalid={fieldState.invalid}
                         placeholder='********'
+                        disabled={isLoading}
                       />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
@@ -231,17 +263,19 @@ export const SignupForm = ({
                   SIGNUP_FORM.submitButton
                 )}
               </Button>
-            </div>
-            <div className='mt-4 text-center text-sm'>
-              {SIGNUP_FORM.footerText}{' '}
-              <Link
-                to='/login'
-                className='text-primary hover:underline underline-offset-4'
-                viewTransition
-              >
-                Sign In
-              </Link>
-            </div>
+            </CardContent>
+            <CardFooter className='justify-center px-0 pt-0'>
+              <p className='text-sm'>
+                {SIGNUP_FORM.footerText}{' '}
+                <Link
+                  to='/login'
+                  className='text-primary hover:underline underline-offset-4'
+                  viewTransition
+                >
+                  Sign In
+                </Link>
+              </p>
+            </CardFooter>
           </form>
           <figure className='bg-muted relative hidden md:block'>
             <img
@@ -249,10 +283,10 @@ export const SignupForm = ({
               width={400}
               height={400}
               alt='Signup Banner'
-              className='absolute inset-0 w-full h-full object-cover'
+              className='absolute inset-0 size-full object-cover'
             />
           </figure>
-        </CardContent>
+        </div>
       </Card>
       <div className='text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4'>
         By clicking continue , you agree to our{' '}

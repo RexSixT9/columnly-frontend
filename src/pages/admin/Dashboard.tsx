@@ -1,26 +1,85 @@
-import { Link, useLoaderData } from 'react-router';
-import { Fragment } from 'react';
+import { Link, useLoaderData, useNavigation } from 'react-router';
+import type { LucideIcon } from 'lucide-react';
 import {
   Card,
-  CardContent,
   CardAction,
+  CardContent,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import {
   TextIcon,
   UserRoundIcon,
   MessageSquareIcon,
   UserIcon,
 } from 'lucide-react';
+
 import { useUser } from '@/hooks/useUser';
 import type { Blog, Comment, User } from '@/types';
 import BlogTable from '@/components/BlogTable';
 import { columns } from '@/components/blog-table-columns';
-import { CommentCard } from '@/components/CommentCard';
+import { CommentList } from '@/components/CommentList';
 import UserCard from '@/components/UserCard';
+import { PageHeader } from '@/components/PageHeader';
+import {
+  MetricCardSkeleton,
+  TableSkeleton,
+  UserGridSkeleton,
+} from '@/components/feedback/ContentSkeletons';
+
+type StatCardProps = {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+};
+
+const StatCard = ({ icon: Icon, label, value }: StatCardProps) => (
+  <Card className='gap-3 py-4'>
+    <CardHeader className='flex flex-row items-center gap-3 px-4 pb-0'>
+      <div className='flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
+        <Icon className='size-4' />
+      </div>
+      <CardTitle>{label}</CardTitle>
+    </CardHeader>
+    <CardContent className='px-4'>
+      <div className='text-3xl font-semibold tracking-tight'>{value}</div>
+    </CardContent>
+  </Card>
+);
+
+type SectionCardProps = {
+  icon: LucideIcon;
+  title: string;
+  actionTo: string;
+  children: React.ReactNode;
+};
+
+const SectionCard = ({
+  icon: Icon,
+  title,
+  actionTo,
+  children,
+}: SectionCardProps) => (
+  <Card className='gap-4 py-4'>
+    <CardHeader className='flex flex-row items-center gap-3 px-4 pb-0'>
+      <div className='flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
+        <Icon className='size-4' />
+      </div>
+      <CardTitle>{title}</CardTitle>
+      <CardAction className='ms-auto'>
+        <Button
+          asChild
+          size='sm'
+          variant='link'
+        >
+          <Link to={actionTo}>View All</Link>
+        </Button>
+      </CardAction>
+    </CardHeader>
+    <CardContent className='px-4'>{children}</CardContent>
+  </Card>
+);
 
 export const Dashboard = () => {
   const loaderData = useLoaderData() as {
@@ -31,152 +90,111 @@ export const Dashboard = () => {
     comments: Comment[];
     users: User[];
   };
+  const navigation = useNavigation();
   const loggedInUser = useUser();
+  const isLoading = navigation.state === 'loading';
 
   return (
-    <div className='container flex flex-col gap-4 p-4'>
-      <h2 className='text-2xl font-semibold'>Dashboard</h2>
+    <div className='container flex flex-col gap-6 p-4 sm:p-6'>
+      <PageHeader
+        title='Dashboard'
+        description='A quick overview of activity across Columnly.'
+      />
 
-      <div className='grid grid-cols-1 lg:grid-cols-3 gap-4'>
-        <Card className='gap-4 py-4'>
-          <CardHeader className='px-4 flex items-center gap-2.5'>
-            <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-              <TextIcon size={18} />
-            </div>
-            <CardTitle className='text-lg font-normal'>Blogs</CardTitle>
-          </CardHeader>
-          <CardContent className='px-4 text-4xl tracking-wider'>
-            {loaderData.blogsCount}
-          </CardContent>
-        </Card>
-
-        <Card className='gap-4 py-4'>
-          <CardHeader className='px-4 flex items-center gap-2.5'>
-            <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-              <UserRoundIcon size={18} />
-            </div>
-            <CardTitle className='text-lg font-normal'>Users</CardTitle>
-          </CardHeader>
-          <CardContent className='px-4 text-4xl tracking-wider'>
-            {loaderData.usersCount}
-          </CardContent>
-        </Card>
-
-        <Card className='gap-4 py-4'>
-          <CardHeader className='px-4 flex items-center gap-2.5'>
-            <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-              <MessageSquareIcon size={18} />
-            </div>
-            <CardTitle className='text-lg font-normal'>Comments</CardTitle>
-          </CardHeader>
-          <CardContent className='px-4 text-4xl tracking-wider'>
-            {loaderData.commentsCount}
-          </CardContent>
-        </Card>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+        {isLoading ? (
+          <>
+            <MetricCardSkeleton />
+            <MetricCardSkeleton />
+            <MetricCardSkeleton />
+          </>
+        ) : (
+          <>
+            <StatCard
+              icon={TextIcon}
+              label='Blogs'
+              value={loaderData.blogsCount}
+            />
+            <StatCard
+              icon={UserRoundIcon}
+              label='Users'
+              value={loaderData.usersCount}
+            />
+            <StatCard
+              icon={MessageSquareIcon}
+              label='Comments'
+              value={loaderData.commentsCount}
+            />
+          </>
+        )}
       </div>
 
-      <Card className='gap-4 py-4'>
-        <CardHeader className='px-4 flex items-center gap-2.5'>
-          <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-            <TextIcon size={18} />
-          </div>
-          <CardTitle className='text-lg font-normal'>Recent Blogs</CardTitle>
-          <CardAction className='ms-auto'>
-            <Button
-              asChild
-              size='sm'
-              variant='link'
-            >
-              <Link to='/admin/blogs'>View All</Link>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className='px-4'>
-          <div className='overflow-x-auto'>
+      <SectionCard
+        icon={TextIcon}
+        title='Recent Blogs'
+        actionTo='/admin/blogs'
+      >
+        <div className='overflow-x-auto'>
+          {isLoading ? (
+            <TableSkeleton rows={3} />
+          ) : (
             <BlogTable
               data={loaderData.blogs}
               columns={columns}
             />
-          </div>
-        </CardContent>
-      </Card>
+          )}
+        </div>
+      </SectionCard>
 
       <div className='grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]'>
-        <Card className='gap-4 py-4'>
-          <CardHeader className='px-4 flex items-center gap-2.5'>
-            <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-              <MessageSquareIcon size={18} />
-            </div>
-            <CardTitle className='text-lg font-normal'>
-              Recent Comments
-            </CardTitle>
-            <CardAction className='ms-auto'>
-              <Button
-                asChild
-                size='sm'
-                variant='link'
-              >
-                <Link to='/admin/comments'>View All</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent className='px-4'>
-            {loaderData.comments?.map(
-              (
-                { _id, content, likesCount, user, blog, createdAt },
-                index,
-                arr,
-              ) => (
-                <Fragment key={_id}>
-                  <CommentCard
-                    content={content}
-                    likesCount={likesCount}
-                    user={user}
-                    blog={blog}
+        <SectionCard
+          icon={MessageSquareIcon}
+          title='Recent Comments'
+          actionTo='/admin/comments'
+        >
+          <CommentList
+            comments={loaderData.comments ?? []}
+            isLoading={isLoading}
+            emptyTitle='No comments yet'
+            emptyDescription='Recent reader comments will show up here.'
+          />
+        </SectionCard>
+
+        <SectionCard
+          icon={UserIcon}
+          title='Latest Users'
+          actionTo='/admin/users'
+        >
+          {isLoading ? (
+            <UserGridSkeleton count={3} />
+          ) : (
+            <div className='flex flex-col gap-2'>
+              {loaderData.users?.map(
+                ({
+                  _id,
+                  username,
+                  email,
+                  firstName,
+                  lastName,
+                  role,
+                  createdAt,
+                }) => (
+                  <UserCard
+                    key={_id}
+                    userId={_id}
+                    username={username}
+                    email={email}
+                    firstName={firstName}
+                    lastName={lastName}
+                    role={role}
                     createdAt={createdAt}
+                    loggedInUser={loggedInUser}
                   />
-                  {index < arr.length - 1 && <Separator className='my-1' />}
-                </Fragment>
-              ),
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className='gap-4 py-4'>
-          <CardHeader className='px-4 flex items-center gap-2.5'>
-            <div className='bg-muted text-muted-foreground max-w-max p-2 rounded-lg'>
-              <UserIcon size={18} />
+                ),
+              )}
             </div>
-            <CardTitle className='text-lg font-normal'>Latest Users</CardTitle>
-            <CardAction className='ms-auto'>
-              <Button
-                asChild
-                size='sm'
-                variant='link'
-              >
-                <Link to='/admin/users'>View All</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-
-          <CardContent className='flex flex-col gap-2 px-4'>
-            {loaderData.users?.map(
-              ({ _id, username, email, firstName, lastName, role, createdAt }) => (
-                <UserCard
-                  key={_id}
-                  userId={_id}
-                  username={username}
-                  email={email}
-                  firstName={firstName}
-                  lastName={lastName}
-                  role={role}
-                  createdAt={createdAt}
-                  loggedInUser={loggedInUser}
-                />
-              ),
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </SectionCard>
       </div>
     </div>
   );

@@ -74,7 +74,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
       >
         <div className='flex items-center gap-2 text-sm text-muted-foreground font-medium'>
           <p className='@max-3xs:hidden'>{authorName}</p>
-          <div className='w-1 h-1 bg-muted-foreground/50 rounded-full @max-3xs:hidden'>
+          <div className='size-1 bg-muted-foreground/50 rounded-full @max-3xs:hidden'>
             {' '}
           </div>
           <Tooltip delayDuration={250}>
@@ -122,11 +122,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({
               alt={title}
               width={bannerWidth}
               height={bannerHeight}
-              className='object-cover w-full h-full'
+              className='object-cover size-full'
               loading='lazy'
             />
           ) : (
-            <div className='flex items-center justify-center w-full h-full bg-muted-foreground/10 text-muted-foreground'>
+            <div className='flex items-center justify-center size-full bg-muted-foreground/10 text-muted-foreground'>
               <span className='text-sm'>No image available</span>
             </div>
           )}

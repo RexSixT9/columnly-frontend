@@ -1,94 +1,113 @@
-import { useLoaderData, useFetcher } from 'react-router';
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLoaderData, useNavigation, useSearchParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { UserRoundIcon } from 'lucide-react';
+
 import UserCard from '@/components/UserCard';
+import { PageHeader } from '@/components/PageHeader';
+import { UserGridSkeleton } from '@/components/feedback/ContentSkeletons';
 import { useUser } from '@/hooks/useUser';
-import { Loader2Icon } from 'lucide-react';
 import type { PaginatedResponse, User } from '@/types';
 
+const PAGE_SIZE = 9;
+
 export const Users = () => {
-  const fetcher = useFetcher();
-  const loggedInUser = useUser()!;
   const loaderData = useLoaderData() as PaginatedResponse<User, 'users'>;
-  const fetcherData = fetcher.data as PaginatedResponse<User, 'users'>;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigation = useNavigation();
+  const loggedInUser = useUser()!;
 
-  const { offset, limit, total, users } = useMemo(
-    () => fetcherData || loaderData,
-    [fetcherData, loaderData],
-  );
+  const { limit, total, users } = loaderData;
+  const hasMoreUsers = users.length < total;
+  const isLoading = navigation.state === 'loading';
 
-  const [allUsers, setAllUsers] = useState<User[]>([]);
-
-  const handleLoadMore = useCallback((offset: number) => {
-    const searchParams = new URLSearchParams();
-    searchParams.set('offset', offset.toString());
-    fetcher.submit(searchParams, {
-      method: 'get',
-      action: '/admin/users',
-    });
-  }, [fetcher]);
-
-  useEffect(() => {
-    if (!users) return;
-    const id = setTimeout(() => {
-      setAllUsers((prevUsers) => {
-        if (offset === 0) return users;
-        const existingIds = new Set(prevUsers.map((u) => u._id));
-        const newUsers = users.filter((u) => !existingIds.has(u._id));
-        return [...prevUsers, ...newUsers];
-      });
-    }, 0);
-    return () => clearTimeout(id);
-  }, [users, offset]);
-
-  const hasMoreUsers = offset + limit < total;
-  const isLoading =
-    fetcher.state === 'loading' &&
-    fetcher.formMethod === 'GET' &&
-    fetcher.formAction === '/admin/users';
+  const handleLoadMore = useCallback(() => {
+    const nextParams = new URLSearchParams(searchParams);
+    const currentLimit =
+      Number(searchParams.get('limit')) || limit || PAGE_SIZE;
+    nextParams.set('limit', String(currentLimit + PAGE_SIZE));
+    setSearchParams(nextParams);
+  }, [limit, searchParams, setSearchParams]);
 
   return (
-    <div className='container flex flex-col gap-4 p-4'>
-      <h2 className='text-2xl font-semibold'>All Users</h2>
+    <div className='container flex flex-col gap-6 p-4 sm:p-6'>
+      <PageHeader
+        title='All Users'
+        description='Browse accounts and remove users when needed.'
+      />
 
-      <div className='grid lg:grid-cols-2 xl:grid-cols-3 gap-3'>
-        {allUsers.map(
-          ({ _id, username, firstName, lastName, email, role, createdAt }) => (
-            <UserCard
-              key={_id}
-              userId={_id}
-              role={role}
-              username={username}
-              firstName={firstName}
-              lastName={lastName}
-              email={email}
-              createdAt={createdAt}
-              loggedInUser={loggedInUser}
-              onUserDeleteSuccess={() => {
-                setAllUsers((prev) => prev.filter((u) => u._id !== _id));
-              }}
-            />
-          ),
-        )}
-      </div>
+      {isLoading ? (
+        <UserGridSkeleton count={6} />
+      ) : users.length === 0 ? (
+        <Empty className='py-12'>
+          <EmptyHeader>
+            <EmptyMedia variant='icon'>
+              <UserRoundIcon />
+            </EmptyMedia>
+            <EmptyTitle>No users found</EmptyTitle>
+            <EmptyDescription>
+              Registered users will appear here.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <div className='grid gap-3 lg:grid-cols-2 xl:grid-cols-3'>
+          {users.map(
+            ({
+              _id,
+              username,
+              firstName,
+              lastName,
+              email,
+              role,
+              createdAt,
+            }) => (
+              <UserCard
+                key={_id}
+                userId={_id}
+                role={role}
+                username={username}
+                firstName={firstName}
+                lastName={lastName}
+                email={email}
+                createdAt={createdAt}
+                loggedInUser={loggedInUser}
+              />
+            ),
+          )}
+        </div>
+      )}
 
-      <div className='flex justify-center my-4'>
-        {hasMoreUsers ? (
-          <Button
-            variant='outline'
-            onClick={handleLoadMore.bind(null, offset + limit)}
-            disabled={isLoading}
-          >
-            {isLoading && <Loader2Icon className='animate-spin' />}
-            Load More
-          </Button>
-        ) : (
-          <p className='text-sm text-muted-foreground'>
-            No more users to load.
-          </p>
-        )}
-      </div>
+      {users.length > 0 && (
+        <div className='flex justify-center'>
+          {hasMoreUsers ? (
+            <Button
+              variant='outline'
+              onClick={handleLoadMore}
+              disabled={isLoading}
+            >
+              {isLoading && <Spinner data-icon='inline-start' />}
+              Load More
+            </Button>
+          ) : (
+            <div className='flex flex-col items-center gap-1 text-center text-sm'>
+              <p className='font-medium'>All users loaded</p>
+              <p className='text-muted-foreground'>
+                You have reached the end of the user list.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

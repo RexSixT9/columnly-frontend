@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 
 import Logo from './Logo';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
   TooltipContent,
@@ -29,9 +30,10 @@ export const Footer = ({
 }: React.ComponentProps<'footer'>) => {
   return (
     <footer
-      className={cn('border-t', className)}
+      className={cn(className)}
       {...props}
     >
+      <Separator />
       <div className='container py-8 grid max-md:justify-items-center md:grid-cols-[1fr_3fr_1fr] md:items-center'>
         <Logo />
         <p className='text-sm text-muted-foreground order-1 max-md:text-center md:order-0 md:justify-self-center'>

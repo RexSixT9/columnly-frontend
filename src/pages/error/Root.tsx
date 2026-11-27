@@ -4,8 +4,65 @@ import {
   useNavigate,
   Navigate,
   useLocation,
+  Link,
 } from 'react-router';
+
 import { Button } from '@/components/ui/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react';
+
+type ErrorLayoutProps = {
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+};
+
+const ErrorLayout = ({ title, description, children }: ErrorLayoutProps) => (
+  <div
+    role='alert'
+    className='flex min-h-dvh items-center justify-center p-4 sm:p-6'
+  >
+    <Empty className='w-full max-w-lg border bg-card py-10'>
+      <EmptyHeader>
+        <EmptyMedia variant='icon'>
+          <CircleAlertIcon />
+        </EmptyMedia>
+        <EmptyTitle className='text-2xl'>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>{children}</EmptyContent>
+    </Empty>
+  </div>
+);
+
+const ErrorActions = ({
+  onGoBack,
+}: {
+  onGoBack: () => void;
+}) => (
+  <div className='flex w-full flex-col gap-2 sm:flex-row sm:justify-center'>
+    <Button
+      variant='outline'
+      onClick={onGoBack}
+    >
+      <RotateCcwIcon data-icon='inline-start' />
+      Go Back
+    </Button>
+    <Button
+      asChild
+      className='w-full sm:w-auto'
+    >
+      <Link to='/'>Back to Home</Link>
+    </Button>
+  </div>
+);
 
 export const RootErrorBoundary = () => {
   const error = useRouteError();
@@ -25,64 +82,39 @@ export const RootErrorBoundary = () => {
         />
       );
     }
-    return (
-      <div
-        role='alert'
-        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
-      >
-        <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
-          {error.status} {error.statusText}
-        </h1>
 
-        <p className='text-muted-foreground text-sm sm:text-base md:text-lg max-w-[40ch] sm:max-w-[60ch] text-center text-balance'>
-          {error.data}
-        </p>
-
-        <Button
-          onClick={() => navigate(-1)}
-          className='w-full sm:w-auto mt-2'
-        >
-          Go Back
-        </Button>
-      </div>
-    );
-  } else if (error instanceof Error) {
     return (
-      <div
-        role='alert'
-        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
+      <ErrorLayout
+        title={`${error.status} ${error.statusText}`}
+        description={String(error.data)}
       >
-        <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
-          Error
-        </h1>
-        <p className='text-muted-foreground text-sm sm:text-base md:text-lg max-w-[40ch] sm:max-w-[60ch] text-center text-balance'>
-          {error.message}
-        </p>
-        <p className='text-muted-foreground'>Stack Trace:</p>
-        <pre className='w-full max-w-[90%] sm:max-w-[60ch] max-h-[40vh] overflow-auto bg-muted p-3 rounded text-sm whitespace-pre-wrap wrap-break-word'>
-          {error.stack}
-        </pre>
-      </div>
-    );
-  } else {
-    return (
-      <div
-        role='alert'
-        className='flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6 lg:px-8'
-      >
-        <h1 className='text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold text-center'>
-          Unknown Error
-        </h1>
-        <p className='text-muted-foreground text-sm sm:text-base md:text-lg max-w-[40ch] sm:max-w-[60ch] text-center text-balance'>
-          An unknown error has occurred.
-        </p>
-        <Button
-          onClick={() => navigate(-1)}
-          className='w-full sm:w-auto mt-2'
-        >
-          Go Back
-        </Button>
-      </div>
+        <ErrorActions onGoBack={() => navigate(-1)} />
+      </ErrorLayout>
     );
   }
+
+  if (error instanceof Error) {
+    return (
+      <ErrorLayout
+        title='Something went wrong'
+        description={error.message || 'An unexpected error occurred.'}
+      >
+        {import.meta.env.DEV && error.stack ? (
+          <pre className='max-h-48 w-full overflow-auto rounded-md bg-muted p-3 text-left text-xs whitespace-pre-wrap'>
+            {error.stack}
+          </pre>
+        ) : null}
+        <ErrorActions onGoBack={() => navigate(-1)} />
+      </ErrorLayout>
+    );
+  }
+
+  return (
+    <ErrorLayout
+      title='Unknown Error'
+      description='An unknown error has occurred.'
+    >
+      <ErrorActions onGoBack={() => navigate(-1)} />
+    </ErrorLayout>
+  );
 };

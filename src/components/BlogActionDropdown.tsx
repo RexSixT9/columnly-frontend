@@ -1,4 +1,6 @@
-import { Link, useFetcher } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, useFetcher, useRevalidator } from 'react-router';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,23 +30,62 @@ import {
   Trash2Icon,
 } from 'lucide-react';
 
-import type { Blog } from '@/types';
+import { getErrorMessage } from '@/lib/utils';
+import type { ActionResponse, Blog } from '@/types';
+
+type StatusResponse = ActionResponse<{ blog: Blog; status: Blog['status'] }>;
 
 const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
-  const fetcher = useFetcher();
-  const isPublished = blog.status === 'published';
+  const statusFetcher = useFetcher<StatusResponse>();
+  const deleteFetcher = useFetcher<ActionResponse>();
+  const revalidator = useRevalidator();
 
-  const isChanging = fetcher.state !== 'idle';
-  const isUpdating = isChanging && fetcher.formMethod === 'PUT';
-  const isDeleting = isChanging && fetcher.formMethod === 'DELETE';
+  const handledStatusResult = useRef<StatusResponse | undefined>(undefined);
+  const handledDeleteResult = useRef<ActionResponse | undefined>(undefined);
+
+  const isPublished = blog.status === 'published';
+  const isUpdating = statusFetcher.state !== 'idle';
+  const isDeleting = deleteFetcher.state !== 'idle';
+  const statusResult = statusFetcher.data;
+  const deleteResult = deleteFetcher.data;
+
+  useEffect(() => {
+    if (!statusResult || handledStatusResult.current === statusResult) return;
+    handledStatusResult.current = statusResult;
+
+    if (statusResult.ok) {
+      toast.success(
+        statusResult.data?.status === 'published'
+          ? 'Blog published successfully.'
+          : 'Blog moved to drafts.',
+      );
+      void revalidator.revalidate();
+      return;
+    }
+
+    toast.error(getErrorMessage(statusResult.err, 'Failed to update status.'));
+  }, [revalidator, statusResult]);
+
+  useEffect(() => {
+    if (!deleteResult || handledDeleteResult.current === deleteResult) return;
+    handledDeleteResult.current = deleteResult;
+
+    if (deleteResult.ok) {
+      toast.success('Blog deleted successfully.');
+      void revalidator.revalidate();
+      return;
+    }
+
+    toast.error(getErrorMessage(deleteResult.err, 'Failed to delete blog.'));
+  }, [deleteResult, revalidator]);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant='ghost'
-          size='icon'
-          className='text-muted-foreground data-[state=open]:bg-muted flex size-8'
+          size='icon-sm'
+          className='text-muted-foreground data-[state=open]:bg-muted'
           aria-label={`Actions for ${blog.title}`}
         >
           <MoreHorizontalIcon />
@@ -88,13 +129,14 @@ const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {isPublished
-                    ? 'Are you sure you want to unpublish this blog?'
-                    : 'Are you sure you want to publish this blog?'}
+                    ? 'Move this article back to drafts? Readers will no longer see it.'
+                    : 'Publish this article so readers can find it?'}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
+                  disabled={isUpdating}
                   onClick={() => {
                     const formData = new FormData();
                     formData.append(
@@ -102,9 +144,9 @@ const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
                       isPublished ? 'draft' : 'published',
                     );
 
-                    fetcher.submit(formData, {
+                    void statusFetcher.submit(formData, {
                       method: 'PUT',
-                      action: `/admin/blogs/${blog.slug}/edit`,
+                      action: `/admin/blogs/${blog.slug}/status`,
                       encType: 'multipart/form-data',
                     });
                   }}
@@ -147,8 +189,9 @@ const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   variant='destructive'
+                  disabled={isDeleting}
                   onClick={() => {
-                    fetcher.submit(
+                    void deleteFetcher.submit(
                       { blogId: blog._id },
                       {
                         action: '/admin/blogs',

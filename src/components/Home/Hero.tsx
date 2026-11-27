@@ -5,6 +5,11 @@ import { cn } from '@/lib/utils';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
 
 import type { Variants } from 'motion/react';
 import type { FormEvent } from 'react';
@@ -81,26 +86,35 @@ export const Hero = ({
           {HERO.text}
         </motion.p>
         <motion.form
-          className='mx-auto flex w-full max-w-md flex-col justify-center gap-3 sm:flex-row sm:items-center'
+          className='mx-auto w-full max-w-md'
           variants={childrenVariants}
           onSubmit={handleSubmit}
         >
-          <Input
-            id='hero-email'
-            type='email'
-            name='email'
-            autoComplete='email'
-            aria-label='Email address'
-            placeholder='Enter your email'
-            required
-            className='w-full'
-          />
-          <Button
-            type='submit'
-            className='shrink-0'
-          >
-            {HERO.cta}
-          </Button>
+          <FieldGroup className='flex-col gap-3 sm:flex-row sm:items-center'>
+            <Field className='flex-1 gap-0'>
+              <FieldLabel
+                htmlFor='hero-email'
+                className='sr-only'
+              >
+                Email address
+              </FieldLabel>
+              <Input
+                id='hero-email'
+                type='email'
+                name='email'
+                autoComplete='email'
+                placeholder='Enter your email'
+                required
+                className='w-full'
+              />
+            </Field>
+            <Button
+              type='submit'
+              className='shrink-0'
+            >
+              {HERO.cta}
+            </Button>
+          </FieldGroup>
         </motion.form>
       </motion.div>
     </section>

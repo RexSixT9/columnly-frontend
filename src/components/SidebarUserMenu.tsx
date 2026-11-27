@@ -30,7 +30,7 @@ const SidebarUserMenu = () => {
     return (
       <SidebarMenu>
         <SidebarMenuItem>
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size='lg'
@@ -47,7 +47,7 @@ const SidebarUserMenu = () => {
                     {user.email}
                   </div>
                 </div>
-                <ChevronsUpDownIcon className='ml-auto size-4' />
+                <ChevronsUpDownIcon className='ml-auto' />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
 
@@ -57,30 +57,34 @@ const SidebarUserMenu = () => {
               align='end'
               sideOffset={4}
             >
-              <DropdownMenuLabel className='p-0 font-normal'>
-                <div className='flex items-center gap-2 px-1 py-1 text-left text-sm'>
-                  <Avatar
-                    name={user.email}
-                    size='32'
-                    className='rounded-md'
-                  />
-                  <div className='grid flex-1 text-left text-sm leading-tight'>
-                    <div className='truncate font-medium'>{user.username}</div>
-                    <div className='truncate text-xs text-muted-foreground'>
-                      {user.email}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className='p-0 font-normal'>
+                  <div className='flex items-center gap-2 px-1 py-1 text-left text-sm'>
+                    <Avatar
+                      name={user.email}
+                      size='32'
+                      className='rounded-md'
+                    />
+                    <div className='grid flex-1 text-left text-sm leading-tight'>
+                      <div className='truncate font-medium'>
+                        {user.username}
+                      </div>
+                      <div className='truncate text-xs text-muted-foreground'>
+                        {user.email}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </DropdownMenuLabel>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <SettingsDialog>
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <SettingsIcon className='me-2' /> Settings
+                    <SettingsIcon /> Settings
                   </DropdownMenuItem>
                 </SettingsDialog>
                 <DropdownMenuItem onClick={logout}>
-                  <LogOutIcon className='me-2' />
+                  <LogOutIcon />
                   Log out
                 </DropdownMenuItem>
               </DropdownMenuGroup>

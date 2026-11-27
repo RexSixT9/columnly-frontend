@@ -109,7 +109,7 @@ export const Toolbar = ({
           className='text-center'
         >
           Undo
-          <div className='text-primary-foreground/60'>Ctrl+Z</div>
+          <div className='opacity-60'>Ctrl+Z</div>
         </TooltipContent>
       </Tooltip>
 
@@ -145,8 +145,7 @@ export const Toolbar = ({
             <DropdownMenuTrigger asChild>
               <Button
                 variant={isAnyHeadingActive ? 'secondary' : 'ghost'}
-                size='icon'
-                className='px-2! gap-0'
+                size='sm'
               >
                 {getActiveIcon()}
                 <ChevronDownIcon className='text-muted-foreground' />
@@ -192,7 +191,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             disabled={!editor.can().chain().focus().toggleBulletList().run()}
             pressed={editor.isActive('bulletList')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <ListIcon />
           </Toggle>
@@ -208,7 +206,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             disabled={!editor.can().chain().focus().toggleOrderedList().run()}
             pressed={editor.isActive('orderedList')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <ListOrderedIcon />
           </Toggle>
@@ -224,7 +221,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
             disabled={!editor.can().chain().focus().toggleBlockquote().run()}
             pressed={editor.isActive('blockquote')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <TextQuoteIcon />
           </Toggle>
@@ -246,7 +242,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
             disabled={!editor.can().chain().focus().toggleCodeBlock().run()}
             pressed={editor.isActive('codeBlock')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <CodeSquareIcon />
           </Toggle>
@@ -273,7 +268,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleBold().run()}
             disabled={!editor.can().chain().focus().toggleBold().run()}
             pressed={editor.isActive('bold')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <BoldIcon />
           </Toggle>
@@ -295,7 +289,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleItalic().run()}
             disabled={!editor.can().chain().focus().toggleItalic().run()}
             pressed={editor.isActive('italic')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <ItalicIcon />
           </Toggle>
@@ -317,7 +310,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleStrike().run()}
             disabled={!editor.can().chain().focus().toggleStrike().run()}
             pressed={editor.isActive('strikeThrough')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <StrikethroughIcon />
           </Toggle>
@@ -339,7 +331,6 @@ export const Toolbar = ({
             onClick={() => editor.chain().focus().toggleCode().run()}
             disabled={!editor.can().chain().focus().toggleCode().run()}
             pressed={editor.isActive('code')}
-            className='aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
           >
             <CodeIcon />
           </Toggle>

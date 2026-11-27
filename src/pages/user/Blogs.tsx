@@ -4,6 +4,7 @@ import { cn, getUsername } from '@/lib/utils';
 
 import { BlogCard } from '@/components/BlogCard';
 import { Page } from '@/components/Page';
+import { BlogGridSkeleton } from '@/components/feedback/ContentSkeletons';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -81,7 +82,9 @@ const Blogs = ({ className, ...props }: React.ComponentProps<'section'>) => {
             All Blogs
           </motion.h2>
 
-          {isEmpty ? (
+          {isLoading ? (
+            <BlogGridSkeleton count={Math.max(blogs.length, PAGE_SIZE)} />
+          ) : isEmpty ? (
             <Empty className='py-12'>
               <EmptyHeader>
                 <EmptyMedia variant='icon'>

@@ -23,7 +23,7 @@ const UserMenu = () => {
 
   if (user) {
     return (
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button
             variant='ghost'
@@ -40,21 +40,23 @@ const UserMenu = () => {
           className='min-w-56'
           align='end'
         >
-          <DropdownMenuLabel className='p-0 font-normal'>
-            <div className='flex items-center gap-2 px-1 py-1 text-left text-sm'>
-              <Avatar
-                name={user.email}
-                size='32'
-                className='rounded-md'
-              />
-              <div className='grid flex-1 text-left text-sm leading-tight'>
-                <div className='truncate font-medium'>{user.username}</div>
-                <div className='truncate text-xs text-muted-foreground'>
-                  {user.email}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className='p-0 font-normal'>
+              <div className='flex items-center gap-2 px-1 py-1 text-left text-sm'>
+                <Avatar
+                  name={user.email}
+                  size='32'
+                  className='rounded-md'
+                />
+                <div className='grid flex-1 text-left text-sm leading-tight'>
+                  <div className='truncate font-medium'>{user.username}</div>
+                  <div className='truncate text-xs text-muted-foreground'>
+                    {user.email}
+                  </div>
                 </div>
               </div>
-            </div>
-          </DropdownMenuLabel>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             {user.role === 'admin' && (
@@ -63,18 +65,18 @@ const UserMenu = () => {
                   to='/admin/dashboard'
                   viewTransition
                 >
-                  <LayoutDashboardIcon className='me-2' />
+                  <LayoutDashboardIcon />
                   Dashboard
                 </Link>
               </DropdownMenuItem>
             )}
             <SettingsDialog>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                <SettingsIcon className='me-2' /> Settings
+                <SettingsIcon /> Settings
               </DropdownMenuItem>
             </SettingsDialog>
             <DropdownMenuItem onClick={logout}>
-              <LogOutIcon className='me-2' />
+              <LogOutIcon />
               Log out
             </DropdownMenuItem>
           </DropdownMenuGroup>
