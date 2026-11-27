@@ -55,29 +55,6 @@ export type PaginatedResponse<T, K extends string> = {
   [key in K]: T[];
 };
 
-export type FieldValidationError = {
-  /**
-   * Indicates that the error occurred because a field had an invalid value
-   */
-  type: 'field';
-  /**
-   * The location within the request where this field is
-   */
-  location: Location;
-  /**
-   * The path to the field which has a validation error
-   */
-  path: string;
-  /**
-   * The value of the field. It might be unset if the value is hidden.
-   */
-  value?: string;
-  /**
-   * The error message
-   */
-  msg: string;
-};
-
 export type ErrorCode =
   | 'BadRequest'
   | 'InvalidInput'
@@ -96,9 +73,11 @@ export type ErrorCode =
   | 'ServerError'
   | 'InternalServerError';
 
+/** Mirrors `validationErrorHandler`: Zod field errors are string arrays. */
 export type ValidationError = {
-  code: ErrorCode;
-  errors: Record<string, FieldValidationError>;
+  code: 'ValidationError';
+  message: string;
+  errors: Record<string, string[] | undefined>;
 };
 
 export type ErrorResponse = {

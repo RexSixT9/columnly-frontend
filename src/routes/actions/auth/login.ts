@@ -1,13 +1,28 @@
 import type { ActionFunction } from 'react-router';
 import { AxiosError } from 'axios';
-import type { ActionResponse, AuthResponse } from '@/types';
+import type { ActionResponse, AuthResponse, ErrorResponse } from '@/types';
 
 import { columnlyApi } from '@/api';
 
+const NETWORK_ERROR: ErrorResponse = {
+  code: 'ServerError',
+  message: 'Unable to reach the server. Check your connection and try again.',
+};
+
 export const loginAction: ActionFunction = async ({ request }) => {
-  const data = await request.json();
+  let payload: unknown;
+
   try {
-    const response = await columnlyApi.post('/auth/login', data, {
+    payload = await request.json();
+  } catch {
+    return {
+      ok: false,
+      err: { code: 'BadRequest', message: 'Invalid request. Please try again.' },
+    } as ActionResponse<AuthResponse>;
+  }
+
+  try {
+    const response = await columnlyApi.post('/auth/login', payload, {
       withCredentials: true,
     });
     const responseData = response.data as {
@@ -28,11 +43,26 @@ export const loginAction: ActionFunction = async ({ request }) => {
     } as ActionResponse<AuthResponse>;
   } catch (error) {
     if (error instanceof AxiosError) {
+      const responseError = error.response?.data as ErrorResponse | undefined;
+      if (responseError && typeof responseError.message === 'string') {
+        return {
+          ok: false,
+          err: responseError,
+        } as ActionResponse<AuthResponse>;
+      }
+
       return {
         ok: false,
-        err: error.response?.data,
+        err: NETWORK_ERROR,
       } as ActionResponse<AuthResponse>;
     }
-    throw error;
+
+    return {
+      ok: false,
+      err: {
+        code: 'ServerError',
+        message: 'Unable to sign in. Please try again.',
+      },
+    } as ActionResponse<AuthResponse>;
   }
 };

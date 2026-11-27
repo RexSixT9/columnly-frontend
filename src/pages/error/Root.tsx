@@ -18,6 +18,8 @@ import {
 } from '@/components/ui/empty';
 import { CircleAlertIcon, RotateCcwIcon } from 'lucide-react';
 
+import NotFound from './NotFound';
+
 type ErrorLayoutProps = {
   title: string;
   description: string;
@@ -70,6 +72,8 @@ export const RootErrorBoundary = () => {
   const location = useLocation();
 
   if (isRouteErrorResponse(error)) {
+    if (error.status === 404) return <NotFound />;
+
     const tokenExpired =
       error.status === 401 &&
       String(error.data).toLowerCase().includes('token expired');

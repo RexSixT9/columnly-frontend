@@ -17,6 +17,8 @@ import blogDetailLoader from './loaders/user/blogDetail';
 import AdminLayout from '@/components/layouts/AdminLayout';
 import adminLoader from './loaders/admin/admin';
 import { RootErrorBoundary } from '@/pages/error/Root';
+import NotFound from '@/pages/error/NotFound';
+import { Privacy, Terms } from '@/pages/legal/Legal';
 import { Dashboard } from '@/pages/admin/Dashboard';
 import dashboardLoader from './loaders/admin/dashboard';
 import { blogEditAction } from './actions/admin/blogEdit';
@@ -81,6 +83,18 @@ const routes = [
         path: 'popular',
         Component: Popular,
         loader: popularBlogsLoader,
+      },
+      {
+        path: 'terms',
+        Component: Terms,
+      },
+      {
+        path: 'privacy',
+        Component: Privacy,
+      },
+      {
+        path: '*',
+        Component: NotFound,
       },
     ],
   },

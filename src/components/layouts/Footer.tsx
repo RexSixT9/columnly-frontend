@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { cn } from '@/lib/utils';
 
 import Logo from './Logo';
@@ -67,6 +69,23 @@ export const Footer = ({
           ))}
         </ul>
       </div>
+      <nav
+        aria-label='Legal'
+        className='text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 pb-6 text-xs *:hover:text-primary *:underline *:underline-offset-4'
+      >
+        <Link
+          to='/terms'
+          viewTransition
+        >
+          Terms of Service
+        </Link>
+        <Link
+          to='/privacy'
+          viewTransition
+        >
+          Privacy Policy
+        </Link>
+      </nav>
     </footer>
   );
 };

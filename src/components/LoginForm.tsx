@@ -1,12 +1,17 @@
 import React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
-import { Link, useFetcher, useNavigate } from 'react-router';
+import { Link, useFetcher, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useCallback, useEffect } from 'react';
 
 import { cn, getErrorMessage } from '@/lib/utils';
+import {
+  applyAuthValidationErrors,
+  getSafeRedirect,
+  isValidationError,
+} from '@/lib/auth';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,12 +36,9 @@ import { Spinner } from '@/components/ui/spinner';
 import type {
   ActionResponse,
   AuthResponse,
-  ValidationError,
 } from '@/types';
 import { InputPassword } from './InputPassword';
 import { toast } from 'sonner';
-
-type loginFieldName = 'email' | 'password';
 
 const LOGIN_FORM = {
   title: 'Welcome back',
@@ -48,26 +50,32 @@ const LOGIN_FORM = {
 const formSchema = z.object({
   email: z
     .string()
-    .nonempty({ message: 'Email is required' })
-    .max(60, { message: 'Email must be at most 60 characters' })
+    .trim()
+    .toLowerCase()
+    .min(1, { message: 'Email is required' })
+    .max(50, { message: 'Email must be at most 50 characters' })
     .email({ message: 'Invalid email address' }),
   password: z
     .string()
-    .nonempty({ message: 'Password is required' })
+    .min(1, { message: 'Password is required' })
     .min(8, { message: 'Password must be at least 8 characters' }),
 });
+
+type LoginValues = z.infer<typeof formSchema>;
 
 export const LoginForm = ({
   className,
   ...props
 }: React.ComponentProps<'div'>) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const fetcher = useFetcher();
   const loginResponse = fetcher.data as ActionResponse<AuthResponse>;
 
   const isLoading = fetcher.state !== 'idle';
+  const handledResponse = useRef<ActionResponse<AuthResponse> | null>(null);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<LoginValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
@@ -76,31 +84,25 @@ export const LoginForm = ({
   });
 
   useEffect(() => {
-    if (!loginResponse) return;
+    if (!loginResponse || handledResponse.current === loginResponse) return;
+    handledResponse.current = loginResponse;
 
     if (loginResponse.ok) {
-      navigate('/', { viewTransition: true });
       toast.success('Logged in successfully!');
+      navigate(getSafeRedirect(searchParams.get('redirect')), {
+        viewTransition: true,
+      });
       return;
     }
 
     if (!loginResponse.err) return;
 
-    if (loginResponse.err.code === 'ValidationError') {
-      const validationError = loginResponse.err as ValidationError;
-
-      Object.entries(validationError.errors).forEach((value) => {
-        const [, validationError] = value;
-        const loginField = validationError.path as loginFieldName;
-
-        form.setError(
-          loginField,
-          {
-            type: 'custom',
-            message: validationError.msg,
-          },
-          { shouldFocus: true },
-        );
+    if (isValidationError(loginResponse.err)) {
+      applyAuthValidationErrors<LoginValues>({
+        error: loginResponse.err,
+        fields: ['email', 'password'],
+        setError: form.setError,
+        onFormError: (message) => toast.error(message),
       });
       return;
     }
@@ -108,15 +110,18 @@ export const LoginForm = ({
     toast.error(
       getErrorMessage(loginResponse.err, 'Unable to sign in. Please try again.'),
     );
-  }, [loginResponse, navigate, form]);
+  }, [loginResponse, navigate, form, searchParams]);
 
-  const onSubmit = useCallback(async (value: z.infer<typeof formSchema>) => {
-    await fetcher.submit(value, {
-      method: 'post',
-      action: '/login',
-      encType: 'application/json',
-    });
-  }, [fetcher]);
+  const onSubmit = useCallback(
+    async (values: LoginValues) => {
+      await fetcher.submit(values, {
+        method: 'post',
+        action: '/login',
+        encType: 'application/json',
+      });
+    },
+    [fetcher],
+  );
 
   return (
     <div
@@ -129,6 +134,8 @@ export const LoginForm = ({
             id='login-form'
             className='flex flex-col p-6 md:p-8'
             onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
+            aria-busy={isLoading}
           >
             <CardHeader className='px-0 text-center'>
               <CardTitle>
@@ -153,6 +160,8 @@ export const LoginForm = ({
                       <Input
                         {...field}
                         id='form-email'
+                        type='email'
+                        inputMode='email'
                         placeholder='you@example.com'
                         autoComplete='email'
                         aria-invalid={fieldState.invalid}
@@ -193,11 +202,8 @@ export const LoginForm = ({
                 disabled={isLoading}
                 className='w-full'
               >
-                {isLoading ? (
-                  <Spinner data-icon='inline-start' />
-                ) : (
-                  LOGIN_FORM.submitButton
-                )}
+                {isLoading && <Spinner data-icon='inline-start' />}
+                {LOGIN_FORM.submitButton}
               </Button>
             </CardContent>
             <CardFooter className='justify-center px-0 pt-0'>
@@ -225,22 +231,20 @@ export const LoginForm = ({
         </div>
       </Card>
       <div className='text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4'>
-        By clicking continue , you agree to our{' '}
-        <a
-          href='/terms'
-          target='_blank'
-          rel='noopener noreferrer'
+        By continuing, you agree to our{' '}
+        <Link
+          to='/terms'
+          viewTransition
         >
           Terms of Service
-        </a>{' '}
+        </Link>{' '}
         and{' '}
-        <a
-          href='/privacy'
-          target='_blank'
-          rel='noopener noreferrer'
+        <Link
+          to='/privacy'
+          viewTransition
         >
           Privacy Policy
-        </a>
+        </Link>
         .
       </div>
     </div>
