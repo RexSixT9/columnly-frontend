@@ -26,6 +26,7 @@ const UserMenu = () => {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button
+            aria-label='Account menu'
             variant='ghost'
             size='icon'
           >
@@ -65,18 +66,18 @@ const UserMenu = () => {
                   to='/admin/dashboard'
                   viewTransition
                 >
-                  <LayoutDashboardIcon />
+                  <LayoutDashboardIcon data-icon='inline-start' />
                   Dashboard
                 </Link>
               </DropdownMenuItem>
             )}
             <SettingsDialog>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                <SettingsIcon /> Settings
+                <SettingsIcon data-icon='inline-start' /> Settings
               </DropdownMenuItem>
             </SettingsDialog>
             <DropdownMenuItem onClick={logout}>
-              <LogOutIcon />
+              <LogOutIcon data-icon='inline-start' />
               Log out
             </DropdownMenuItem>
           </DropdownMenuGroup>

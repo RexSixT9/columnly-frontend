@@ -1,6 +1,7 @@
 import type { LoaderFunction } from 'react-router';
 import { data, redirect } from 'react-router';
 import { columnlyApi } from '@/api';
+import { clearStoredUser } from '@/hooks/useUser';
 
 import { AxiosError } from 'axios';
 
@@ -24,7 +25,7 @@ export const refreshTokenLoader: LoaderFunction = async ({ request }) => {
       // rotated and replayed. In every case the local session is no longer valid.
       if (error.response?.status === 401) {
         localStorage.removeItem('accessToken');
-        localStorage.removeItem('user');
+        clearStoredUser();
         return redirect(`/login?redirect=${encodeURIComponent(redirectUri)}`);
       }
 

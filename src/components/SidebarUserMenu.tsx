@@ -34,6 +34,7 @@ const SidebarUserMenu = () => {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size='lg'
+                aria-label='Account menu'
                 className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
               >
                 <Avatar
@@ -47,7 +48,10 @@ const SidebarUserMenu = () => {
                     {user.email}
                   </div>
                 </div>
-                <ChevronsUpDownIcon className='ml-auto' />
+                <ChevronsUpDownIcon
+                  data-icon='inline-end'
+                  className='ml-auto'
+                />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
 
@@ -80,11 +84,11 @@ const SidebarUserMenu = () => {
               <DropdownMenuGroup>
                 <SettingsDialog>
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <SettingsIcon /> Settings
+                    <SettingsIcon data-icon='inline-start' /> Settings
                   </DropdownMenuItem>
                 </SettingsDialog>
                 <DropdownMenuItem onClick={logout}>
-                  <LogOutIcon />
+                  <LogOutIcon data-icon='inline-start' />
                   Log out
                 </DropdownMenuItem>
               </DropdownMenuGroup>

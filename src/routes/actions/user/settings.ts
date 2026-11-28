@@ -1,6 +1,7 @@
 import { redirect } from 'react-router';
 
 import { columnlyApi } from '@/api';
+import { clearStoredUser, setStoredUser } from '@/hooks/useUser';
 
 import type { ActionFunction } from 'react-router';
 import { AxiosError } from 'axios';
@@ -34,13 +35,13 @@ export const settingsAction: ActionFunction = async ({ request }) => {
       lastName: respUser.lastName,
     };
 
-    localStorage.setItem('user', JSON.stringify(safeUser));
-
     if (passwordChanged) {
       // The API revokes all refresh tokens and clears the cookie on password
       // change, so this browser can no longer renew its access token.
       localStorage.removeItem('accessToken');
-      localStorage.removeItem('user');
+      clearStoredUser();
+    } else {
+      setStoredUser(safeUser);
     }
 
     return {
