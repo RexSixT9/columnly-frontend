@@ -4,7 +4,13 @@ import { Placeholder } from '@tiptap/extensions';
 
 import type { EditorProviderProps } from '@tiptap/react';
 import { Toolbar } from './Toolbar';
-type TiptapProps = Omit<EditorProviderProps, 'extensions' | 'slotBefore'>;
+type TiptapProps = Omit<
+  EditorProviderProps,
+  'extensions' | 'slotBefore' | 'editorProps'
+> & {
+  id?: string;
+  editorProps?: EditorProviderProps['editorProps'];
+};
 
 const extensions = [
   StarterKit.configure({
@@ -22,15 +28,26 @@ const extensions = [
   }),
 ];
 
-export const Tiptap: React.FC<TiptapProps> = ({ ...props }) => {
+export const Tiptap: React.FC<TiptapProps> = ({
+  id,
+  editorProps,
+  ...props
+}) => {
   return (
     <EditorProvider
       {...props}
       extensions={extensions}
       editorContainerProps={{ className: 'p-4' }}
+      editorProps={{
+        ...editorProps,
+        attributes: {
+          ...editorProps?.attributes,
+          ...(id ? { id } : {}),
+        },
+      }}
       slotBefore={
         <Toolbar className='sticky top-0 z-10 rounded-t-xl bg-background' />
       }
-    ></EditorProvider>
+    />
   );
 };

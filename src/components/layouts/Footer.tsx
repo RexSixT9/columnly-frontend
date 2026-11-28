@@ -76,7 +76,7 @@ export const Footer = ({
                   target='_blank'
                   rel='noopener noreferrer'
                 >
-                  <Icon data-icon='inline-start' />
+                  <Icon className='size-4' />
                 </a>
               </Button>
             </li>

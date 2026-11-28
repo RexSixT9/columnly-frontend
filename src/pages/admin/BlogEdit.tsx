@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { useLoaderData, useFetcher, useNavigation } from 'react-router';
+import { Link, useLoaderData, useFetcher, useNavigation } from 'react-router';
+import { ArrowLeftIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { getErrorMessage } from '@/lib/utils';
 import { BlogForm } from '@/components/BlogForm';
 import { PageHeader } from '@/components/PageHeader';
 import { BlogFormSkeleton } from '@/components/feedback/ContentSkeletons';
+import { Button } from '@/components/ui/button';
 
 import type { ActionResponse, Blog } from '@/types';
 
@@ -36,6 +38,20 @@ export const BlogEdit = () => {
       <PageHeader
         title='Edit Blog'
         description='Update the article, banner, or publishing status.'
+        actions={
+          <Button
+            variant='outline'
+            asChild
+          >
+            <Link
+              to='/admin/blogs'
+              viewTransition
+            >
+              <ArrowLeftIcon data-icon='inline-start' />
+              Back to Blogs
+            </Link>
+          </Button>
+        }
       />
 
       {navigation.state === 'loading' ? (
@@ -46,7 +62,7 @@ export const BlogEdit = () => {
           defaultValues={{
             title: blog.title,
             content: blog.content,
-            bannerUrl: blog.banner.url,
+            bannerUrl: blog.banner?.url ?? '',
             status: blog.status,
           }}
           onSubmit={({ title, content, banner_image }, status) => {

@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Toggle } from '@/components/ui/toggle';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group';
 import { EyeClosedIcon, EyeIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -11,33 +15,36 @@ export const InputPassword: React.FC<InputPasswordProps> = ({
   className,
   autoComplete = 'current-password',
   id,
+  disabled,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className='relative'>
-      <Input
+    <InputGroup className={cn('min-w-0', className)}>
+      <InputGroupInput
         {...props}
         id={id}
+        disabled={disabled}
         autoComplete={autoComplete}
         type={showPassword ? 'text' : 'password'}
         className={cn(
-          'pe-12 placeholder:tracking-normal',
+          'placeholder:tracking-normal',
           !showPassword && 'tracking-widest',
-          className,
         )}
       />
-      <Toggle
-        className='absolute top-1/2 -translate-y-1/2 right-0.5 size-8'
-        type='button'
-        pressed={showPassword}
-        onPressedChange={setShowPassword}
-        aria-label={showPassword ? 'Hide password' : 'Show password'}
-        aria-controls={id}
-      >
-        {showPassword ? <EyeClosedIcon /> : <EyeIcon />}
-      </Toggle>
-    </div>
+      <InputGroupAddon align='inline-end'>
+        <InputGroupButton
+          size='icon-sm'
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          aria-pressed={showPassword}
+          aria-controls={id}
+          disabled={disabled}
+          onClick={() => setShowPassword((value) => !value)}
+        >
+          {showPassword ? <EyeClosedIcon /> : <EyeIcon />}
+        </InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
   );
 };

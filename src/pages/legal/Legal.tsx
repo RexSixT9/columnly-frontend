@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRightIcon } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 
 import { Page } from '@/components/Page';
 import { PageHeader } from '@/components/PageHeader';
@@ -47,8 +47,8 @@ const LegalDoc = ({
               to='/'
               viewTransition
             >
+              <ArrowLeftIcon data-icon='inline-start' />
               Back to Home
-              <ArrowRightIcon data-icon='inline-end' />
             </Link>
           </Button>
         }

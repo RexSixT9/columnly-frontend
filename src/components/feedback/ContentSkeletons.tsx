@@ -53,28 +53,33 @@ export const TableSkeleton = ({
   <div
     aria-label='Loading data'
     aria-busy='true'
-    className='flex flex-col gap-3'
+    className='flex min-w-0 flex-col gap-3'
   >
-    <div className='grid grid-cols-[2fr_repeat(3,1fr)_40px] gap-4 border-b pb-3'>
-      {Array.from({ length: columns }, (_, index) => (
-        <Skeleton key={index} className='h-3 w-16' />
+    <div className='grid grid-cols-[minmax(0,1fr)_40px] gap-4 border-b pb-3 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_40px]'>
+      <Skeleton className='h-3 w-16' />
+      {Array.from({ length: Math.max(columns - 2, 0) }, (_, index) => (
+        <Skeleton
+          key={index}
+          className='hidden h-3 w-16 sm:block'
+        />
       ))}
+      <Skeleton className='h-3 w-8' />
     </div>
     {Array.from({ length: rows }, (_, rowIndex) => (
       <div
         key={rowIndex}
-        className='grid grid-cols-[2fr_repeat(3,1fr)_40px] items-center gap-4'
+        className='grid grid-cols-[minmax(0,1fr)_40px] items-center gap-4 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_40px]'
       >
-        <div className='flex items-center gap-3'>
+        <div className='flex min-w-0 items-center gap-3'>
           <Skeleton className='h-11 w-20 shrink-0 rounded-md' />
           <div className='flex min-w-0 flex-1 flex-col gap-2'>
             <Skeleton className='h-4 w-3/4' />
             <Skeleton className='h-3 w-1/2' />
           </div>
         </div>
-        <Skeleton className='h-4 w-20' />
-        <Skeleton className='h-5 w-16 rounded-full' />
-        <Skeleton className='h-4 w-20' />
+        <Skeleton className='hidden h-4 w-20 sm:block' />
+        <Skeleton className='hidden h-5 w-16 rounded-full sm:block' />
+        <Skeleton className='hidden h-4 w-20 sm:block' />
         <Skeleton className='size-8 rounded-md' />
       </div>
     ))}

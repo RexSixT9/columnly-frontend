@@ -56,9 +56,9 @@ export const AppSidebar = ({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size='lg'>
+            <div className='flex h-10 min-w-0 items-center px-2'>
               <Logo />
-            </SidebarMenuButton>
+            </div>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

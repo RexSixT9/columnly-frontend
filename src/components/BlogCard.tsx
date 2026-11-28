@@ -1,9 +1,7 @@
 import { Link } from 'react-router';
-import { useEditor } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
 import { formatDistanceToNowStrict } from 'date-fns';
 
-import { cn } from '@/lib/utils';
+import { cn, htmlToText } from '@/lib/utils';
 import {
   Card,
   CardContent,
@@ -43,19 +41,12 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   className,
   ...props
 }) => {
-  const editor = useEditor({
-    extensions: [StarterKit],
-    content,
-    editable: false,
-    autofocus: false,
-  });
-
   return (
     <Card
       className={cn(
-        'group cursor-pointer relative pt-2 h-full @container',
+        'group relative h-full min-w-0 cursor-pointer pt-2 @container',
         size === 'default' && 'flex flex-col-reverse justify-end',
-        size === 'sm' && 'py-2 grid grid-cols-[1fr_1.15fr] gap-0 items-center',
+        size === 'sm' && 'grid grid-cols-[1fr_1.15fr] items-center gap-0 py-2',
         className,
       )}
       {...props}
@@ -68,8 +59,8 @@ export const BlogCard: React.FC<BlogCardProps> = ({
       />
       <CardHeader
         className={cn(
-          'gap-2',
-          size === 'sm' && 'content-center order-1 ps-4 py-3',
+          'min-w-0 gap-2',
+          size === 'sm' && 'order-1 content-center py-3 ps-4',
         )}
       >
         <div className='flex items-center gap-2 text-sm text-muted-foreground font-medium'>
@@ -78,7 +69,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             {' '}
           </div>
           <Tooltip delayDuration={250}>
-            <TooltipTrigger>
+            <TooltipTrigger className='relative z-20 cursor-default'>
               {formatDistanceToNowStrict(new Date(publishedAt), {
                 addSuffix: true,
               })}
@@ -107,11 +98,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             size === 'sm' && '@max-2xs:hidden',
           )}
         >
-          {editor.getText()}
+          {htmlToText(content)}
         </CardDescription>
       </CardHeader>
 
-      <CardContent className='px-2'>
+      <CardContent className='min-w-0 px-2'>
         <AspectRatio
           ratio={21 / 9}
           className='rounded-lg overflow-hidden bg-muted-foreground/5'

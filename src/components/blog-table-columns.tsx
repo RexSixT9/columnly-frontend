@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { cn, getUsername, htmlToText } from '@/lib/utils';
+import { ImageOffIcon } from 'lucide-react';
 
 import BlogActionDropdown from '@/components/BlogActionDropdown';
 import { Badge } from '@/components/ui/badge';
@@ -26,16 +27,23 @@ export const columns: ColumnDef<Blog>[] = [
           viewTransition
           className='group flex items-center gap-4'
         >
-          <figure className='h-17 w-30 shrink-0 overflow-hidden rounded-md'>
-            <img
-              className='size-full object-cover'
-              alt={blog.title}
-              width={blog.banner.width}
-              height={blog.banner.height}
-              src={blog.banner.url}
-              loading='lazy'
-            />
-          </figure>
+          {blog.banner?.url ? (
+            <figure className='h-17 w-30 shrink-0 overflow-hidden rounded-md bg-muted'>
+              <img
+                className='size-full object-cover'
+                alt={blog.title}
+                width={blog.banner.width ?? 640}
+                height={blog.banner.height ?? 360}
+                src={blog.banner.url}
+                loading='lazy'
+              />
+            </figure>
+          ) : (
+            <figure className='flex h-17 w-30 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
+              <ImageOffIcon className='size-5' aria-hidden='true' />
+              <span className='sr-only'>No banner image</span>
+            </figure>
+          )}
 
           <div>
             <div className='mb-1 max-w-[50ch] truncate font-semibold group-hover:underline'>

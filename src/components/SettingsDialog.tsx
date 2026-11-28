@@ -17,6 +17,11 @@ import {
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from './ui/input-group';
 import { Separator } from './ui/separator';
 import { InputPassword } from './InputPassword';
 
@@ -204,22 +209,24 @@ const ProfileSettingsForm = () => {
               className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
               <FieldLabel htmlFor='email'>Email</FieldLabel>
-              <div className='relative'>
-                <MailIcon
-                  className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
-                  size={20}
-                />
-                <Input
-                  {...field}
-                  type='email'
-                  id='email'
-                  aria-invalid={fieldState.invalid}
-                  placeholder='john.doe@example.com'
-                  className='ps-10'
-                  disabled={loading}
-                />
+              <div className='flex min-w-0 flex-col gap-2'>
+                <InputGroup>
+                  <InputGroupInput
+                    {...field}
+                    type='email'
+                    id='email'
+                    aria-invalid={fieldState.invalid}
+                    placeholder='john.doe@example.com'
+                    disabled={loading}
+                  />
+                  <InputGroupAddon>
+                    <MailIcon />
+                  </InputGroupAddon>
+                </InputGroup>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
               </div>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -235,22 +242,24 @@ const ProfileSettingsForm = () => {
               className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
               <FieldLabel htmlFor='username'>Username</FieldLabel>
-              <div className='relative'>
-                <AtSignIcon
-                  className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none'
-                  size={20}
-                />
-                <Input
-                  {...field}
-                  type='text'
-                  id='username'
-                  aria-invalid={fieldState.invalid}
-                  placeholder='john.doe'
-                  className='ps-10'
-                  disabled={loading}
-                />
+              <div className='flex min-w-0 flex-col gap-2'>
+                <InputGroup>
+                  <InputGroupInput
+                    {...field}
+                    type='text'
+                    id='username'
+                    aria-invalid={fieldState.invalid}
+                    placeholder='john.doe'
+                    disabled={loading}
+                  />
+                  <InputGroupAddon>
+                    <AtSignIcon />
+                  </InputGroupAddon>
+                </InputGroup>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
               </div>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -333,17 +342,19 @@ const PasswordSettingsForm = () => {
               className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
               <FieldLabel htmlFor='new-password'>New Password</FieldLabel>
-              <InputPassword
-                {...field}
-                id='new-password'
-                autoComplete='new-password'
-                aria-invalid={fieldState.invalid}
-                placeholder='••••••••'
-                disabled={loading}
-              />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              <div className='flex min-w-0 flex-col gap-2'>
+                <InputPassword
+                  {...field}
+                  id='new-password'
+                  autoComplete='new-password'
+                  aria-invalid={fieldState.invalid}
+                  placeholder='••••••••'
+                  disabled={loading}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </div>
             </Field>
           )}
         />
@@ -358,17 +369,19 @@ const PasswordSettingsForm = () => {
               className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
               <FieldLabel htmlFor='confirm-password'>Confirm Password</FieldLabel>
-              <InputPassword
-                {...field}
-                id='confirm-password'
-                autoComplete='new-password'
-                aria-invalid={fieldState.invalid}
-                placeholder='••••••••'
-                disabled={loading}
-              />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              <div className='flex min-w-0 flex-col gap-2'>
+                <InputPassword
+                  {...field}
+                  id='confirm-password'
+                  autoComplete='new-password'
+                  aria-invalid={fieldState.invalid}
+                  placeholder='••••••••'
+                  disabled={loading}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </div>
             </Field>
           )}
         />

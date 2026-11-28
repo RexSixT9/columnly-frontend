@@ -92,7 +92,7 @@ const RecentBlogs = ({
               ({ slug, banner, title, content, author, publishedAt }, index) => (
                 <motion.li
                   key={slug}
-                  className={cn(index === 0 && 'lg:row-span-3')}
+                  className={cn('min-w-0', index === 0 && 'lg:row-span-3')}
                   variants={itemVariants}
                 >
                   <BlogCard

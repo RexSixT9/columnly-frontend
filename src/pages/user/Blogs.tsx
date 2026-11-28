@@ -109,6 +109,7 @@ const Blogs = ({ className, ...props }: React.ComponentProps<'section'>) => {
                 ({ slug, banner, title, content, author, publishedAt }) => (
                   <motion.li
                     key={slug}
+                    className='min-w-0'
                     variants={itemVariants}
                   >
                     <BlogCard

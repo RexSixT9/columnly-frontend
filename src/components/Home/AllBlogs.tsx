@@ -90,6 +90,7 @@ const AllBlogs = ({
               ({ slug, banner, title, content, author, publishedAt }) => (
                 <motion.li
                   key={slug}
+                  className='min-w-0'
                   variants={itemVariants}
                 >
                   <BlogCard

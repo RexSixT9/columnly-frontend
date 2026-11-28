@@ -91,8 +91,8 @@ const UserCard = ({
             className='rounded-lg'
           />
           <div className='min-w-0'>
-            <div className='flex items-center gap-2'>
-              <CardTitle>
+            <div className='flex min-w-0 flex-wrap items-center gap-2'>
+              <CardTitle className='min-w-0 wrap-anywhere'>
                 {firstName || lastName
                   ? [firstName, lastName].join(' ')
                   : username}
@@ -106,7 +106,7 @@ const UserCard = ({
                 </Badge>
               )}
             </div>
-            <CardDescription className='truncate'>{email}</CardDescription>
+            <CardDescription className='wrap-anywhere'>{email}</CardDescription>
             <div className='text-xs text-muted-foreground mt-2'>
               <Tooltip delayDuration={250}>
                 <TooltipTrigger>

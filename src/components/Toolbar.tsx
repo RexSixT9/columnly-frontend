@@ -89,7 +89,10 @@ export const Toolbar = ({
 
   return (
     <div
-      className={cn('flex items-center gap-1 p-2', className)}
+      className={cn(
+        'flex min-w-0 flex-wrap items-center gap-1 p-2 sm:flex-nowrap',
+        className,
+      )}
       {...props}
     >
       <Tooltip>

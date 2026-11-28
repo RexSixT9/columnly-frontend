@@ -95,7 +95,7 @@ export const Dashboard = () => {
   const isLoading = navigation.state === 'loading';
 
   return (
-    <div className='container flex flex-col gap-6 p-4 sm:p-6'>
+    <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
       <PageHeader
         title='Dashboard'
         description='A quick overview of activity across Columnly.'
