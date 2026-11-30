@@ -2,6 +2,7 @@ import { data } from 'react-router';
 import { AxiosError } from 'axios';
 
 import { columnlyApi } from '@/api';
+import { getAuthHeaders } from '@/lib/utils';
 import type { LoaderFunction } from 'react-router';
 import type { Blog, Comment } from '@/types';
 
@@ -11,10 +12,11 @@ export type PublicBlogDetailData = {
 };
 
 const blogDetailWithCommentsLoader: LoaderFunction = async ({ params }) => {
-  const slug = params.slug;
+  const slug = encodeURIComponent(params.slug ?? '');
 
   try {
-    const blogResponse = await columnlyApi.get(`/blogs/${slug}`);
+    const headers = getAuthHeaders();
+    const blogResponse = await columnlyApi.get(`/blogs/${slug}`, { headers });
     const blog = (blogResponse.data.blog ?? blogResponse.data) as Blog;
 
     let comments: Comment[] = [];
@@ -23,7 +25,12 @@ const blogDetailWithCommentsLoader: LoaderFunction = async ({ params }) => {
     // treats that case as a 404 rather than an empty list.
     if (blog.commentsCount && blog.commentsCount > 0) {
       try {
-        const commentsResponse = await columnlyApi.get(`/comments/blog/${slug}`);
+        const commentsResponse = await columnlyApi.get(
+          `/comments/blog/${slug}`,
+          {
+            headers,
+          },
+        );
         comments = commentsResponse.data.comments ?? [];
       } catch (error) {
         const isNotFound =

@@ -1,4 +1,5 @@
 import type { ErrorResponse, User } from '@/types';
+import { getAccessToken } from '@/lib/tokenStore';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -57,7 +58,7 @@ export const getErrorMessage = (err: unknown, fallback: string): string => {
 
 /** Authorization headers for authenticated API calls made from event handlers. */
 export const getAuthHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

@@ -106,7 +106,16 @@ const Blogs = ({ className, ...props }: React.ComponentProps<'section'>) => {
               variants={listVariants}
             >
               {blogs.map(
-                ({ slug, banner, title, content, author, publishedAt }) => (
+                ({
+                  slug,
+                  banner,
+                  title,
+                  content,
+                  author,
+                  publishedAt,
+                  updatedAt,
+                  createdAt,
+                }) => (
                   <motion.li
                     key={slug}
                     className='min-w-0'
@@ -120,7 +129,12 @@ const Blogs = ({ className, ...props }: React.ComponentProps<'section'>) => {
                       content={content}
                       slug={slug}
                       authorName={getUsername(author)}
-                      publishedAt={publishedAt ?? new Date().toISOString()}
+                      publishedAt={
+                        publishedAt ??
+                        updatedAt ??
+                        createdAt ??
+                        new Date().toISOString()
+                      }
                     />
                   </motion.li>
                 ),

@@ -22,7 +22,8 @@ import { useLogout } from '@/hooks/useLogout';
 import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from 'lucide-react';
 
 const SidebarUserMenu = () => {
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
+  const isCollapsed = !isMobile && state === 'collapsed';
   const user = useUser();
   const logout = useLogout();
 
@@ -34,6 +35,7 @@ const SidebarUserMenu = () => {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size='lg'
+                tooltip='Account menu'
                 aria-label='Account menu'
                 className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
               >
@@ -42,16 +44,22 @@ const SidebarUserMenu = () => {
                   size='32'
                   className='rounded-lg'
                 />
-                <div className='grid flex-1 text-left text-sm leading-tight'>
-                  <div className='truncate font-medium'>{user.username}</div>
-                  <div className='truncate text-xs text-muted-foreground'>
-                    {user.email}
-                  </div>
-                </div>
-                <ChevronsUpDownIcon
-                  data-icon='inline-end'
-                  className='ml-auto'
-                />
+                {!isCollapsed && (
+                  <>
+                    <div className='grid min-w-0 flex-1 text-left text-sm leading-tight'>
+                      <div className='truncate font-medium'>
+                        {user.username}
+                      </div>
+                      <div className='truncate text-xs text-muted-foreground'>
+                        {user.email}
+                      </div>
+                    </div>
+                    <ChevronsUpDownIcon
+                      data-icon='inline-end'
+                      className='ml-auto'
+                    />
+                  </>
+                )}
               </SidebarMenuButton>
             </DropdownMenuTrigger>
 

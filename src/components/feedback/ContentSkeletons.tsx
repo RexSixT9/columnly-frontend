@@ -100,14 +100,16 @@ export const CommentCardSkeleton = () => (
   <div
     aria-label='Loading comments'
     aria-busy='true'
-    className='flex flex-col gap-3 rounded-xl p-4 @md:flex-row'
+    className='@container min-w-0'
   >
-    <Skeleton className='size-10 shrink-0 rounded-full' />
-    <div className='flex min-w-0 flex-1 flex-col gap-2'>
-      <Skeleton className='h-3 w-40' />
-      <Skeleton className='h-4 w-full' />
-      <Skeleton className='h-4 w-2/3' />
-      <Skeleton className='mt-1 h-7 w-28' />
+    <div className='flex min-w-0 flex-col gap-3 rounded-xl p-4 @md:flex-row'>
+      <Skeleton className='size-10 shrink-0 rounded-full' />
+      <div className='flex min-w-0 flex-1 flex-col gap-2'>
+        <Skeleton className='h-3 w-40 max-w-full' />
+        <Skeleton className='h-4 w-full' />
+        <Skeleton className='h-4 w-2/3' />
+        <Skeleton className='mt-1 h-7 w-28' />
+      </div>
     </div>
   </div>
 );

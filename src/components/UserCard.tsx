@@ -142,10 +142,12 @@ const UserCard = ({
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    Delete user @{username}?
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    Delete user <strong>{username}</strong>. This action cannot
-                    be undone. This will permanently delete the user.
+                    This permanently removes the account. This action cannot be
+                    undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -156,7 +158,7 @@ const UserCard = ({
                       void handleDelete();
                     }}
                   >
-                    Delete
+                    Delete user
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

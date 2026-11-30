@@ -136,7 +136,7 @@ const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Cookies and local storage',
-    body: 'Sign-in uses a refresh-token cookie managed by the server and an access token stored in your browser local storage. Signing out clears the local session and asks the server to invalidate the refresh token.',
+    body: 'Sign-in uses a refresh-token cookie managed by the server and an access token kept in memory for the current page session. Signing out clears the local session and asks the server to invalidate the refresh token.',
   },
   {
     heading: 'Sharing',

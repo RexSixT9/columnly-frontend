@@ -29,11 +29,14 @@ export const InputPassword: React.FC<InputPasswordProps> = ({
         autoComplete={autoComplete}
         type={showPassword ? 'text' : 'password'}
         className={cn(
-          'placeholder:tracking-normal',
+          'min-w-0 placeholder:tracking-normal',
           !showPassword && 'tracking-widest',
         )}
       />
-      <InputGroupAddon align='inline-end'>
+      <InputGroupAddon
+        align='inline-end'
+        className='has-[>button]:mr-0!'
+      >
         <InputGroupButton
           size='icon-sm'
           aria-label={showPassword ? 'Hide password' : 'Show password'}

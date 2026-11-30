@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { formatDistanceToNowStrict } from 'date-fns';
 import Avatar from 'react-avatar';
@@ -23,18 +24,13 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import {
-  ThumbsUpIcon,
-  TrashIcon,
-  SquareArrowOutUpRightIcon,
-} from 'lucide-react';
+import { TrashIcon, SquareArrowOutUpRightIcon } from 'lucide-react';
 import type { User, Blog } from '@/types';
 
 export type CommentCardVariant = 'public' | 'admin';
 
 type CommentCardProps = {
   content: string;
-  likesCount: number;
   user: User | null;
   blog: Blog;
   createdAt: string;
@@ -49,22 +45,43 @@ export const CommentCard = ({
   user,
   blog,
   createdAt,
-  likesCount,
   variant = 'public',
   onDelete,
   canDelete = false,
   isDeleting = false,
 }: CommentCardProps) => {
   const isAdminCard = variant === 'admin';
+  const textId = useId();
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+
   const createdAtLabel = formatDistanceToNowStrict(new Date(createdAt), {
     addSuffix: true,
   });
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element || expanded) return;
+
+    const measure = () => {
+      setIsClamped(element.scrollHeight > element.clientHeight + 1);
+    };
+
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [content, expanded]);
 
   return (
     <div className='@container min-w-0'>
       <div
         className={cn(
-          'group flex min-w-0 flex-col items-start gap-4 rounded-xl p-3 hover:bg-accent/25 @md:flex-row @md:items-stretch',
+          'group flex min-w-0 flex-col items-start gap-3 rounded-xl p-3 hover:bg-accent/25 @md:flex-row @md:items-start @md:gap-4',
           isAdminCard &&
             'border border-border/70 bg-card/50 p-4 hover:bg-accent/40 @md:items-start',
         )}
@@ -80,7 +97,7 @@ export const CommentCard = ({
         <div className='flex min-w-0 flex-1 flex-col gap-2'>
           <div className='flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground'>
             {user ? (
-              <span className='font-medium text-foreground'>
+              <span className='min-w-0 max-w-full font-medium wrap-anywhere text-foreground'>
                 {user.username}
               </span>
             ) : (
@@ -98,7 +115,12 @@ export const CommentCard = ({
             )}
 
             {isAdminCard && user?.email && (
-              <span className='max-w-48 truncate text-xs'>{user.email}</span>
+              <span
+                title={user.email}
+                className='max-w-48 min-w-0 truncate text-xs'
+              >
+                {user.email}
+              </span>
             )}
 
             {isAdminCard && user?.role === 'admin' && (
@@ -120,7 +142,7 @@ export const CommentCard = ({
                 <time
                   dateTime={createdAt}
                   tabIndex={0}
-                  className='cursor-default'
+                  className='shrink-0 cursor-default whitespace-nowrap'
                 >
                   {createdAtLabel}
                 </time>
@@ -134,75 +156,93 @@ export const CommentCard = ({
             </Tooltip>
           </div>
 
-          <p
-            className={cn(
-              'min-w-0 text-sm leading-relaxed wrap-anywhere text-foreground',
-              isAdminCard &&
-                'rounded-lg border border-border/60 bg-muted/40 px-3 py-2',
-            )}
-          >
-            {content}
-          </p>
-
-          <div className='mt-1 flex min-h-8 flex-wrap items-center gap-3'>
-            <span
-              className='inline-flex items-center gap-1 text-sm text-muted-foreground'
-              aria-label={`${likesCount} likes`}
+          <div className='flex min-w-0 flex-col items-start gap-1'>
+            <p
+              id={textId}
+              ref={textRef}
+              className={cn(
+                'min-w-0 whitespace-pre-line text-sm leading-relaxed wrap-anywhere text-foreground',
+                !expanded && (isAdminCard ? 'line-clamp-8' : 'line-clamp-6'),
+                isAdminCard &&
+                  'rounded-lg border border-border/60 bg-muted/40 px-3 py-2',
+              )}
             >
-              <ThumbsUpIcon className='size-4' />
-              {likesCount}
-            </span>
-
-            {isAdminCard && blog && (
-              <Link
-                to={`/blogs/${blog.slug}`}
-                viewTransition
-                title={blog.title}
-                className='inline-flex min-w-0 items-center gap-1 text-xs font-medium text-primary hover:underline'
+              {content}
+            </p>
+            {isClamped && (
+              <Button
+                variant='link'
+                size='sm'
+                className='h-auto p-0 text-xs'
+                aria-expanded={expanded}
+                aria-controls={textId}
+                onClick={() => setExpanded((value) => !value)}
               >
-                <span className='max-w-[28ch] truncate'>on {blog.title}</span>
-                <SquareArrowOutUpRightIcon className='size-3.5 shrink-0' />
-              </Link>
-            )}
-
-            {canDelete && onDelete && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant='ghost'
-                    size='sm'
-                    disabled={isDeleting}
-                    aria-label={`Remove comment by ${user?.username ?? 'deleted user'}`}
-                  >
-                    {isDeleting ? (
-                      <Spinner data-icon='inline-start' />
-                    ) : (
-                      <TrashIcon data-icon='inline-start' />
-                    )}
-                    Remove
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete comment?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This comment will be permanently removed. This action
-                      cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      variant='destructive'
-                      onClick={onDelete}
-                    >
-                      Delete comment
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                {expanded ? 'Show less' : 'Show more'}
+              </Button>
             )}
           </div>
+
+          {(isAdminCard || (canDelete && onDelete)) && (
+            <div className='mt-1 flex min-h-8 min-w-0 flex-wrap items-center gap-3'>
+              {isAdminCard && blog && (
+                <Button
+                  variant='link'
+                  size='sm'
+                  asChild
+                >
+                  <Link
+                    to={`/blogs/${blog.slug}`}
+                    viewTransition
+                    aria-label={`Go to blog: ${blog.title}`}
+                  >
+                    Go to blog
+                    <SquareArrowOutUpRightIcon data-icon='inline-end' />
+                  </Link>
+                </Button>
+              )}
+
+              {canDelete && onDelete && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant='ghost'
+                      size='sm'
+                      disabled={isDeleting}
+                      aria-label={`Remove comment by ${user?.username ?? 'deleted user'}`}
+                    >
+                      {isDeleting ? (
+                        <Spinner data-icon='inline-start' />
+                      ) : (
+                        <TrashIcon data-icon='inline-start' />
+                      )}
+                      Remove
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Delete comment by {user?.username ?? 'deleted user'}?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This comment will be permanently removed. This action
+                        cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        variant='destructive'
+                        onClick={onDelete}
+                      >
+                        Delete comment
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,17 +1,22 @@
 import { data, redirect } from 'react-router';
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 import type { LoaderFunction } from 'react-router';
 import { AxiosError } from 'axios';
+
+const ALLOWED_PARAMS = ['limit', 'offset'];
 
 const allUsersLoader: LoaderFunction = async ({ request }) => {
   const url = new URL(request.url);
 
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
   if (!accessToken) return redirect('/');
 
   try {
     const { data } = await columnlyApi.get('/users', {
-      params: Object.fromEntries(url.searchParams.entries()),
+      params: Object.fromEntries(
+        [...url.searchParams].filter(([key]) => ALLOWED_PARAMS.includes(key)),
+      ),
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },

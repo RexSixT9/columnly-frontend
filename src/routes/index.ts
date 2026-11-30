@@ -38,6 +38,10 @@ import {
   popularBlogsLoader,
 } from './loaders/user/discover';
 import { blogStatusAction } from './actions/admin/blogStatus';
+import {
+  bootstrapRefreshLoader,
+  bootstrapRefreshMiddleware,
+} from './loaders/bootstrap';
 
 const routes = [
   {
@@ -167,6 +171,8 @@ const routes = [
 const router = createBrowserRouter([
   {
     HydrateFallback: RouteFallback,
+    middleware: [bootstrapRefreshMiddleware],
+    loader: bootstrapRefreshLoader,
     children: routes,
   },
 ]);

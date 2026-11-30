@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 
 import { AdminBlogList } from '@/components/AdminBlogList';
+import { AdminPage } from '@/components/layouts/AdminPage';
+import { AdminListFooter } from '@/components/layouts/AdminListFooter';
 import { PageHeader } from '@/components/PageHeader';
 import {
   AdminBlogListSkeleton,
@@ -24,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { FieldLabel } from '@/components/ui/field';
 import {
   Empty,
   EmptyContent,
@@ -37,10 +39,16 @@ import {
 import {
   DEFAULT_BLOGS_LIMIT,
   MAX_BLOGS_LIMIT,
+  type BlogStatusFilter,
 } from '@/routes/loaders/admin/blogs';
 import type { Blog, PaginatedResponse } from '@/types';
 
 const LIMIT = [5, 10, 20, 50];
+const STATUS_FILTERS: { value: BlogStatusFilter; label: string }[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'draft', label: 'Drafts' },
+  { value: 'published', label: 'Published' },
+];
 
 export const Blogs = () => {
   const navigation = useNavigation();
@@ -56,6 +64,9 @@ export const Blogs = () => {
     Number.isInteger(loaderData.offset) && loaderData.offset >= 0
       ? loaderData.offset
       : 0;
+  const rawStatus = searchParams.get('status');
+  const currentStatus: BlogStatusFilter =
+    rawStatus === 'draft' || rawStatus === 'published' ? rawStatus : 'all';
 
   const limitOptions = [...new Set([...LIMIT, currentLimit])].sort(
     (a, b) => a - b,
@@ -85,13 +96,27 @@ export const Blogs = () => {
       changed = true;
     }
 
+    const normalizedStatus = currentStatus === 'all' ? null : currentStatus;
+    if (rawStatus !== normalizedStatus) {
+      if (normalizedStatus) nextParams.set('status', normalizedStatus);
+      else nextParams.delete('status');
+      changed = true;
+    }
+
     if (changed) {
       setSearchParams(nextParams, {
         replace: true,
         preventScrollReset: true,
       });
     }
-  }, [currentLimit, currentOffset, searchParams, setSearchParams]);
+  }, [
+    currentLimit,
+    currentOffset,
+    currentStatus,
+    rawStatus,
+    searchParams,
+    setSearchParams,
+  ]);
 
   const goToPage = useCallback(
     (offset: number, limit = currentLimit) => {
@@ -122,11 +147,78 @@ export const Blogs = () => {
     [currentOffset, goToPage],
   );
 
+  const handleStatusChange = useCallback(
+    (value: string) => {
+      const nextStatus: BlogStatusFilter =
+        value === 'draft' || value === 'published' ? value : 'all';
+      const nextParams = new URLSearchParams(searchParams);
+
+      if (nextStatus === 'all') nextParams.delete('status');
+      else nextParams.set('status', nextStatus);
+
+      // A new filter starts from the first page; the URL keeps the limit.
+      nextParams.set('offset', '0');
+      setSearchParams(nextParams, { preventScrollReset: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  const isFiltered = currentStatus !== 'all';
+  const emptyTitle =
+    total > 0
+      ? 'No blogs on this page'
+      : currentStatus === 'draft'
+        ? 'No drafts found'
+        : currentStatus === 'published'
+          ? 'No published blogs found'
+          : 'No blogs yet';
+  const emptyDescription =
+    total > 0
+      ? 'The page you requested is no longer available. Return to the first page to continue browsing.'
+      : isFiltered
+        ? 'Try a different status filter to see other articles.'
+        : 'Articles will appear here once you create and publish them.';
+
   return (
-    <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
+    <AdminPage>
       <PageHeader
         title='All Blogs'
         description='Create, edit, publish, and manage every article.'
+        actions={
+          <div className='flex min-w-0 items-center gap-2'>
+            <FieldLabel
+              htmlFor='blogs-status'
+              className='shrink-0 text-xs sm:text-sm'
+            >
+              Status:
+            </FieldLabel>
+            <Select
+              value={currentStatus}
+              onValueChange={handleStatusChange}
+              disabled={isLoading}
+            >
+              <SelectTrigger
+                className='w-36 shrink-0'
+                id='blogs-status'
+                size='sm'
+              >
+                <SelectValue placeholder='Status' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {STATUS_FILTERS.map(({ value, label }) => (
+                    <SelectItem
+                      key={value}
+                      value={value}
+                    >
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+        }
       />
 
       {isLoading ? (
@@ -144,14 +236,8 @@ export const Blogs = () => {
             <EmptyMedia variant='icon'>
               <FileTextIcon />
             </EmptyMedia>
-            <EmptyTitle>
-              {total > 0 ? 'No blogs on this page' : 'No blogs yet'}
-            </EmptyTitle>
-            <EmptyDescription>
-              {total > 0
-                ? 'The page you requested is no longer available. Return to the first page to continue browsing.'
-                : 'Articles will appear here once you create and publish them.'}
-            </EmptyDescription>
+            <EmptyTitle>{emptyTitle}</EmptyTitle>
+            <EmptyDescription>{emptyDescription}</EmptyDescription>
           </EmptyHeader>
           {total > 0 ? (
             <EmptyContent>
@@ -162,100 +248,114 @@ export const Blogs = () => {
                 Go to first page
               </Button>
             </EmptyContent>
+          ) : isFiltered ? (
+            <EmptyContent>
+              <Button
+                variant='outline'
+                onClick={() => handleStatusChange('all')}
+              >
+                Show all statuses
+              </Button>
+            </EmptyContent>
           ) : null}
         </Empty>
       ) : (
         <AdminBlogList blogs={blogs} />
       )}
 
-      <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-        <p className='text-sm font-medium text-muted-foreground'>
-          Showing {showingFrom} - {showingTo} of {total} blogs
-        </p>
-
-        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6'>
-          <FieldGroup className='w-auto gap-2'>
-            <Field className='flex-row items-center gap-2'>
-              <FieldLabel htmlFor='blogs-limit'>Blogs per page:</FieldLabel>
-              <Select
-                value={String(currentLimit)}
-                onValueChange={handleLimitChange}
-                disabled={isLoading}
-              >
-                <SelectTrigger
-                  className='w-20'
-                  id='blogs-limit'
-                  size='sm'
-                >
-                  <SelectValue placeholder='Limit' />
-                </SelectTrigger>
-                <SelectContent side='top'>
-                  <SelectGroup>
-                    {limitOptions.map((limit) => (
-                      <SelectItem
-                        key={limit}
-                        value={String(limit)}
-                      >
-                        {limit}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-          </FieldGroup>
-
-          <div className='flex flex-wrap items-center justify-between gap-3 sm:justify-end'>
-            <span className='text-sm font-medium whitespace-nowrap'>
-              Page {currentPage} of {totalPages}
-            </span>
-
-            <div className='flex items-center gap-2'>
-              <Button
-                variant='outline'
-                size='icon-sm'
-                disabled={currentPage <= 1 || isLoading}
-                aria-label='First Page'
-                onClick={() => goToPage(0)}
-              >
-                <ChevronsLeftIcon />
-              </Button>
-
-              <Button
-                variant='outline'
-                size='icon-sm'
-                disabled={currentPage <= 1 || isLoading}
-                aria-label='Previous Page'
-                onClick={() => goToPage(currentOffset - currentLimit)}
-              >
-                <ChevronLeftIcon />
-              </Button>
-
-              <Button
-                variant='outline'
-                size='icon-sm'
-                disabled={currentPage >= totalPages || isLoading}
-                aria-label='Next Page'
-                onClick={() => goToPage(currentOffset + currentLimit)}
-              >
-                <ChevronRightIcon />
-              </Button>
-
-              <Button
-                variant='outline'
-                size='icon-sm'
-                disabled={currentPage >= totalPages || isLoading}
-                aria-label='Last Page'
-                onClick={() =>
-                  goToPage(Math.floor((total - 1) / currentLimit) * currentLimit)
-                }
-              >
-                <ChevronsRightIcon />
-              </Button>
-            </div>
-          </div>
+      <AdminListFooter
+        noun='blogs'
+        from={showingFrom}
+        to={showingTo}
+        total={total}
+      >
+        <div className='flex min-w-0 items-center gap-2'>
+          <FieldLabel
+            htmlFor='blogs-limit'
+            className='shrink-0 text-xs sm:text-sm'
+          >
+            Blogs per page:
+          </FieldLabel>
+          <Select
+            value={String(currentLimit)}
+            onValueChange={handleLimitChange}
+            disabled={isLoading}
+          >
+            <SelectTrigger
+              className='w-20 shrink-0'
+              id='blogs-limit'
+              size='sm'
+            >
+              <SelectValue placeholder='Limit' />
+            </SelectTrigger>
+            <SelectContent side='top'>
+              <SelectGroup>
+                {limitOptions.map((limit) => (
+                  <SelectItem
+                    key={limit}
+                    value={String(limit)}
+                  >
+                    {limit}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
-      </div>
+
+        <nav
+          aria-label='Blog pagination'
+          className='flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-end'
+        >
+          <span className='text-sm font-medium whitespace-nowrap'>
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <div className='flex shrink-0 items-center gap-1.5'>
+            <Button
+              variant='outline'
+              size='icon-sm'
+              disabled={currentPage <= 1 || isLoading}
+              aria-label='First Page'
+              onClick={() => goToPage(0)}
+            >
+              <ChevronsLeftIcon />
+            </Button>
+
+            <Button
+              variant='outline'
+              size='icon-sm'
+              disabled={currentPage <= 1 || isLoading}
+              aria-label='Previous Page'
+              onClick={() => goToPage(currentOffset - currentLimit)}
+            >
+              <ChevronLeftIcon />
+            </Button>
+
+            <Button
+              variant='outline'
+              size='icon-sm'
+              disabled={currentPage >= totalPages || isLoading}
+              aria-label='Next Page'
+              onClick={() => goToPage(currentOffset + currentLimit)}
+            >
+              <ChevronRightIcon />
+            </Button>
+
+            <Button
+              variant='outline'
+              size='icon-sm'
+              disabled={currentPage >= totalPages || isLoading}
+              aria-label='Last Page'
+              onClick={() =>
+                goToPage(Math.floor((total - 1) / currentLimit) * currentLimit)
+              }
+            >
+              <ChevronsRightIcon />
+            </Button>
+          </div>
+        </nav>
+      </AdminListFooter>
 
       {isLoading && (
         <span
@@ -267,6 +367,6 @@ export const Blogs = () => {
           Loading blogs
         </span>
       )}
-    </div>
+    </AdminPage>
   );
 };

@@ -4,12 +4,13 @@ import { AxiosError } from 'axios';
 import type { ActionResponse } from '@/types';
 
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 
 export const blogEditAction: ActionFunction = async ({ request, params }) => {
   const formData = await request.formData();
-  const slug = params.slug;
+  const slug = encodeURIComponent(params.slug ?? '');
 
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
   if (!accessToken) return redirect('/');
   try {
     const response = await columnlyApi.put(`/blogs/${slug}`, formData, {

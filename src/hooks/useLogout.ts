@@ -1,13 +1,14 @@
 import { useNavigate } from 'react-router';
 
 import { columnlyApi } from '@/api';
+import { clearAccessToken, getAccessToken } from '@/lib/tokenStore';
 import { clearStoredUser } from '@/hooks/useUser';
 
 export const useLogout = () => {
   const navigate = useNavigate();
 
   return async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = getAccessToken();
 
     if (accessToken) {
       try {
@@ -27,7 +28,7 @@ export const useLogout = () => {
       }
     }
 
-    localStorage.removeItem('accessToken');
+    clearAccessToken();
     clearStoredUser();
     navigate('/', { viewTransition: true });
   };

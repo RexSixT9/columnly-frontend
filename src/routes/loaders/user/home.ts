@@ -12,19 +12,26 @@ export interface HomeLoaderResponse {
   allBlogs: PaginatedResponse<Blog, 'blogs'>;
 }
 
+const publishedOnly = (blogs: Blog[] = []): Blog[] =>
+  blogs.filter((blog) => blog.status === 'published');
+
 const homeLoader: LoaderFunction = async () => {
   try {
-    const { data: recentBlogs } = await columnlyApi.get('/blogs', {
-      params: { limit: 4 },
+    const { data: recentBlogs } = await columnlyApi.get<
+      PaginatedResponse<Blog, 'blogs'>
+    >('/blogs', {
+      params: { limit: 4, status: 'published' },
     });
 
-    const { data: allBlogs } = await columnlyApi.get('/blogs', {
-      params: { limit: 9 },
+    const { data: allBlogs } = await columnlyApi.get<
+      PaginatedResponse<Blog, 'blogs'>
+    >('/blogs', {
+      params: { limit: 9, status: 'published' },
     });
 
     return {
-      recentBlogs,
-      allBlogs,
+      recentBlogs: { ...recentBlogs, blogs: publishedOnly(recentBlogs.blogs) },
+      allBlogs: { ...allBlogs, blogs: publishedOnly(allBlogs.blogs) },
     } as HomeLoaderResponse;
   } catch (error) {
     if (error instanceof AxiosError) {

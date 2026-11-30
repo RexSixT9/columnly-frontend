@@ -179,9 +179,9 @@ const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Blog</AlertDialogTitle>
+                <AlertDialogTitle>Delete blog post?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete this blog? This action cannot
+                  “{blog.title}” will be permanently removed. This action cannot
                   be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -206,7 +206,7 @@ const BlogActionDropdown = ({ blog }: { blog: Blog }) => {
                   ) : (
                     <Trash2Icon data-icon='inline-start' />
                   )}
-                  Delete
+                  Delete blog post
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

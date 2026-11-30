@@ -1,6 +1,7 @@
 import { redirect } from 'react-router';
 
 import { columnlyApi } from '@/api';
+import { clearAccessToken, getAccessToken } from '@/lib/tokenStore';
 import { clearStoredUser, setStoredUser } from '@/hooks/useUser';
 
 import type { ActionFunction } from 'react-router';
@@ -12,7 +13,7 @@ export const settingsAction: ActionFunction = async ({ request }) => {
   const passwordChanged =
     typeof data.password === 'string' && data.password.length > 0;
 
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
   if (!accessToken) return redirect('/');
 
   try {
@@ -28,6 +29,7 @@ export const settingsAction: ActionFunction = async ({ request }) => {
     // Store only non-sensitive user fields in localStorage
     const respUser = responseData.user || {};
     const safeUser = {
+      _id: respUser._id,
       username: respUser.username,
       email: respUser.email,
       role: respUser.role,
@@ -38,7 +40,7 @@ export const settingsAction: ActionFunction = async ({ request }) => {
     if (passwordChanged) {
       // The API revokes all refresh tokens and clears the cookie on password
       // change, so this browser can no longer renew its access token.
-      localStorage.removeItem('accessToken');
+      clearAccessToken();
       clearStoredUser();
     } else {
       setStoredUser(safeUser);

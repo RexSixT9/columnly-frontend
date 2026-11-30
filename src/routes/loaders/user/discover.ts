@@ -27,27 +27,30 @@ export const createDiscoveryLoader =
   (mode: DiscoveryMode): LoaderFunction =>
   async () => {
     try {
-      const response = await columnlyApi.get<
-        PaginatedResponse<Blog, 'blogs'>
-      >('/blogs', {
-        params: { limit: DISCOVERY_LIMIT },
-      });
+      const response = await columnlyApi.get<PaginatedResponse<Blog, 'blogs'>>(
+        '/blogs',
+        {
+          params: { limit: DISCOVERY_LIMIT, status: 'published' },
+        },
+      );
 
       const result = response.data;
-      const blogs = [...(result.blogs ?? [])].sort((a, b) => {
-        if (mode === 'latest') {
-          return (
-            toTimestamp(b.publishedAt ?? b.updatedAt) -
-            toTimestamp(a.publishedAt ?? a.updatedAt)
-          );
-        }
+      const blogs = (result.blogs ?? [])
+        .filter((blog) => blog.status === 'published')
+        .sort((a, b) => {
+          if (mode === 'latest') {
+            return (
+              toTimestamp(b.publishedAt ?? b.updatedAt) -
+              toTimestamp(a.publishedAt ?? a.updatedAt)
+            );
+          }
 
-        return (
-          engagementScore(b) - engagementScore(a) ||
-          toTimestamp(b.publishedAt ?? b.updatedAt) -
-            toTimestamp(a.publishedAt ?? a.updatedAt)
-        );
-      });
+          return (
+            engagementScore(b) - engagementScore(a) ||
+            toTimestamp(b.publishedAt ?? b.updatedAt) -
+              toTimestamp(a.publishedAt ?? a.updatedAt)
+          );
+        });
 
       return { ...result, blogs };
     } catch (error) {

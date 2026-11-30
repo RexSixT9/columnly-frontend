@@ -90,7 +90,7 @@ export const Toolbar = ({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-wrap items-center gap-1 p-2 sm:flex-nowrap',
+        'flex min-w-0 flex-wrap items-center gap-1 p-2 @2xl/editor:flex-nowrap',
         className,
       )}
       {...props}
@@ -98,6 +98,7 @@ export const Toolbar = ({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            aria-label='Undo'
             variant='ghost'
             size='icon'
             disabled={!editor.can().undo()}
@@ -119,6 +120,7 @@ export const Toolbar = ({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
+            aria-label='Redo'
             variant='ghost'
             size='icon'
             disabled={!editor.can().redo()}
@@ -147,6 +149,7 @@ export const Toolbar = ({
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button
+                aria-label='Heading'
                 variant={isAnyHeadingActive ? 'secondary' : 'ghost'}
                 size='sm'
               >

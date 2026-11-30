@@ -32,14 +32,15 @@ export interface Blog {
   likesCount: number;
   commentsCount: number;
   status: 'draft' | 'published';
-  publishedAt: string;
+  /** Present only while the post is published. */
+  publishedAt?: string | null;
+  createdAt: string;
   updatedAt: string;
 }
 
 export interface Comment {
   _id: string;
   content: string;
-  likesCount: number;
   user: User | null;
   blog: Blog;
   replies: Comment[];
@@ -95,7 +96,7 @@ export interface ActionResponse<T = unknown> {
 
 export interface AuthResponse {
   accessToken: string;
-  user: Pick<User, 'username' | 'email' | 'role'>;
+  user: Pick<User, '_id' | 'username' | 'email' | 'role'>;
 }
 
 export interface BlogCreateResponse {

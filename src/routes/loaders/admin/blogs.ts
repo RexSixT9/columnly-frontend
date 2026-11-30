@@ -1,5 +1,6 @@
-import { data } from 'react-router';
+import { data, redirect } from 'react-router';
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 import type { LoaderFunction } from 'react-router';
 import type { PaginatedResponse, Blog } from '@/types';
 import { AxiosError } from 'axios';
@@ -7,6 +8,8 @@ import { AxiosError } from 'axios';
 /** The API validates `limit` as an integer from 1 to 50. */
 export const MAX_BLOGS_LIMIT = 50;
 export const DEFAULT_BLOGS_LIMIT = 10;
+
+export type BlogStatusFilter = Blog['status'] | 'all';
 
 const toPositiveInteger = (value: string | null, max = Infinity): number => {
   if (value === null) return Number.NaN;
@@ -24,7 +27,13 @@ const toNonNegativeInteger = (value: string | null): number => {
   return Number.isInteger(parsed) && parsed >= 0 ? parsed : Number.NaN;
 };
 
+const toStatusFilter = (value: string | null): BlogStatusFilter =>
+  value === 'draft' || value === 'published' ? value : 'all';
+
 const allBlogsLoader: LoaderFunction = async ({ request }) => {
+  const accessToken = getAccessToken();
+  if (!accessToken) return redirect('/');
+
   const url = new URL(request.url);
   const parsedLimit = toPositiveInteger(
     url.searchParams.get('limit'),
@@ -33,10 +42,18 @@ const allBlogsLoader: LoaderFunction = async ({ request }) => {
   const parsedOffset = toNonNegativeInteger(url.searchParams.get('offset'));
   const limit = Number.isNaN(parsedLimit) ? DEFAULT_BLOGS_LIMIT : parsedLimit;
   const offset = Number.isNaN(parsedOffset) ? 0 : parsedOffset;
+  const status = toStatusFilter(url.searchParams.get('status'));
 
   try {
     const response = await columnlyApi.get('/blogs', {
-      params: { limit, offset },
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      params: {
+        limit,
+        offset,
+        ...(status !== 'all' ? { status } : {}),
+      },
     });
     const data = response.data as PaginatedResponse<Blog, 'blogs'>;
     return data;

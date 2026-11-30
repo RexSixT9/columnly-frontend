@@ -1,12 +1,20 @@
-import { data } from 'react-router';
+import { data, redirect } from 'react-router';
 import { AxiosError } from 'axios';
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 import type { LoaderFunction } from 'react-router';
 
 const blogDetailLoader: LoaderFunction = async ({ params }) => {
-  const slug = params.slug;
+  const accessToken = getAccessToken();
+  if (!accessToken) return redirect('/');
+
+  const slug = params.slug ?? '';
   try {
-    const { data } = await columnlyApi.get(`/blogs/${slug}`);
+    const { data } = await columnlyApi.get(`/blogs/${encodeURIComponent(slug)}`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
 
     return data;
   } catch (error) {

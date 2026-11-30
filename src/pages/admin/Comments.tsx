@@ -11,6 +11,8 @@ import { AxiosError } from 'axios';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { CommentList } from '@/components/CommentList';
+import { AdminPage } from '@/components/layouts/AdminPage';
+import { AdminListFooter } from '@/components/layouts/AdminListFooter';
 import { PageHeader } from '@/components/PageHeader';
 import { columnlyApi } from '@/api';
 import { getAuthHeaders, getErrorMessage } from '@/lib/utils';
@@ -66,7 +68,7 @@ export const Comments = () => {
   );
 
   return (
-    <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
+    <AdminPage>
       <PageHeader
         title='All Comments'
         description='Review comments from every blog across Columnly.'
@@ -82,27 +84,23 @@ export const Comments = () => {
         deletingCommentId={deletingCommentId}
       />
 
-      {comments.length > 0 && (
-        <div className='flex justify-center'>
-          {hasMoreComments ? (
-            <Button
-              variant='outline'
-              onClick={handleLoadMore}
-              disabled={isLoading}
-            >
-              {isLoading && <Spinner data-icon='inline-start' />}
-              Load More
-            </Button>
-          ) : (
-            <div className='flex flex-col items-center gap-1 text-center text-sm'>
-              <p className='font-medium'>All comments loaded</p>
-              <p className='text-muted-foreground'>
-                You have reached the end of the comment list.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+      <AdminListFooter
+        noun='comments'
+        from={total === 0 ? 0 : 1}
+        to={comments.length}
+        total={total}
+      >
+        {hasMoreComments ? (
+          <Button
+            variant='outline'
+            onClick={handleLoadMore}
+            disabled={isLoading}
+          >
+            {isLoading && <Spinner data-icon='inline-start' />}
+            Load More
+          </Button>
+        ) : null}
+      </AdminListFooter>
+    </AdminPage>
   );
 };

@@ -126,7 +126,12 @@ export const Discover = ({ mode }: { mode: DiscoveryMode }) => {
                   content={blog.content}
                   slug={blog.slug}
                   authorName={getUsername(blog.author)}
-                  publishedAt={blog.publishedAt ?? new Date().toISOString()}
+                  publishedAt={
+                    blog.publishedAt ??
+                    blog.updatedAt ??
+                    blog.createdAt ??
+                    new Date().toISOString()
+                  }
                 />
               </li>
             ))}

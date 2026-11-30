@@ -211,7 +211,7 @@ export const LoginForm = ({
                 {LOGIN_FORM.footerText}{' '}
                 <Link
                   to='/signup'
-                  className='text-primary hover:underline underline-offset-4'
+                  className='text-brand hover:underline underline-offset-4'
                   viewTransition
                 >
                   Sign Up
@@ -230,7 +230,7 @@ export const LoginForm = ({
           </figure>
         </div>
       </Card>
-      <div className='text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4'>
+      <div className='text-muted-foreground *:[a]:hover:text-brand text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4'>
         By continuing, you agree to our{' '}
         <Link
           to='/terms'

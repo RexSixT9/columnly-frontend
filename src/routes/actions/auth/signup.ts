@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import type { ActionResponse, AuthResponse, ErrorResponse } from '@/types';
 
 import { columnlyApi } from '@/api';
+import { setAccessToken } from '@/lib/tokenStore';
 import { setStoredUser } from '@/hooks/useUser';
 
 const NETWORK_ERROR: ErrorResponse = {
@@ -35,7 +36,7 @@ export const signupAction: ActionFunction = async ({ request }) => {
       user: responseData.data,
     };
 
-    localStorage.setItem('accessToken', authResponse.accessToken);
+    setAccessToken(authResponse.accessToken);
     setStoredUser(authResponse.user);
 
     return {

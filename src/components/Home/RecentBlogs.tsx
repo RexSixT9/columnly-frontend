@@ -89,7 +89,19 @@ const RecentBlogs = ({
             variants={listVariants}
           >
             {blogs.map(
-              ({ slug, banner, title, content, author, publishedAt }, index) => (
+              (
+                {
+                  slug,
+                  banner,
+                  title,
+                  content,
+                  author,
+                  publishedAt,
+                  updatedAt,
+                  createdAt,
+                },
+                index,
+              ) => (
                 <motion.li
                   key={slug}
                   className={cn('min-w-0', index === 0 && 'lg:row-span-3')}
@@ -103,7 +115,12 @@ const RecentBlogs = ({
                     content={content}
                     slug={slug}
                     authorName={getUsername(author)}
-                    publishedAt={publishedAt ?? new Date().toISOString()}
+                    publishedAt={
+                      publishedAt ??
+                      updatedAt ??
+                      createdAt ??
+                      new Date().toISOString()
+                    }
                     size={index > 0 ? 'sm' : 'default'}
                   />
                 </motion.li>

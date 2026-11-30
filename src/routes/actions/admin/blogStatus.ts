@@ -3,6 +3,7 @@ import type { ActionFunction } from 'react-router';
 import { AxiosError } from 'axios';
 
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 import type { ActionResponse, Blog } from '@/types';
 
 type StatusPayload = {
@@ -35,7 +36,7 @@ export const blogStatusAction: ActionFunction = async ({ request, params }) => {
     } as ActionResponse;
   }
 
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
   if (!accessToken) return redirect('/');
 
   try {

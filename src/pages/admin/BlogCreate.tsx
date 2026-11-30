@@ -1,42 +1,55 @@
-import { useEffect } from 'react';
-import { Link, useFetcher, useNavigation } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useFetcher, useNavigate, useNavigation } from 'react-router';
 import { ArrowLeftIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { getErrorMessage } from '@/lib/utils';
 import { BlogForm } from '@/components/BlogForm';
+import { AdminPage } from '@/components/layouts/AdminPage';
 import { PageHeader } from '@/components/PageHeader';
 import { BlogFormSkeleton } from '@/components/feedback/ContentSkeletons';
 import { Button } from '@/components/ui/button';
 
-import type { ActionResponse, BlogCreateResponse } from '@/types';
+import type { ActionResponse, Blog, BlogCreateResponse } from '@/types';
+
+type CreateStatus = Blog['status'];
 
 export const BlogCreate = () => {
+  const navigate = useNavigate();
   const fetcher = useFetcher();
   const navigation = useNavigation();
   const isSubmitting = fetcher.state === 'submitting';
   const isLoading = navigation.state === 'loading';
-  const result = fetcher.data as
-    | ActionResponse<BlogCreateResponse>
-    | undefined;
+  const result = fetcher.data as ActionResponse<BlogCreateResponse> | undefined;
+  const [submittedStatus, setSubmittedStatus] = useState<CreateStatus>('draft');
+  const handledResult = useRef<ActionResponse<BlogCreateResponse> | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
-    if (!result) return;
+    if (!result || handledResult.current === result) return;
+    handledResult.current = result;
 
     if (result.ok) {
-      toast.success('Blog post created successfully!', {
-        description: 'Check the blog list for your new post.',
-      });
+      toast.success(
+        submittedStatus === 'published'
+          ? 'Blog published successfully!'
+          : 'Draft saved successfully!',
+        {
+          description: 'Returning to the blog list.',
+        },
+      );
+      navigate('/admin/blogs');
       return;
     }
 
     toast.error(getErrorMessage(result.err, 'Failed to create blog post.'), {
       description: 'Please try again.',
     });
-  }, [result]);
+  }, [navigate, result, submittedStatus]);
 
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6'>
+    <AdminPage size='narrow'>
       <PageHeader
         title='Create Blog'
         description='Write, save a draft, or publish your next article.'
@@ -65,6 +78,7 @@ export const BlogCreate = () => {
             if (!banner_image)
               return toast.error('Please upload a banner image.');
 
+            setSubmittedStatus(status);
             const formData = new FormData();
             formData.append('title', title);
             formData.append('content', content);
@@ -78,6 +92,6 @@ export const BlogCreate = () => {
           }}
         />
       )}
-    </div>
+    </AdminPage>
   );
 };

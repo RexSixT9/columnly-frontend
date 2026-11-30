@@ -36,10 +36,7 @@ const itemVariants: Variants = {
   },
 };
 
-const AllBlogs = ({
-  className,
-  ...props
-}: React.ComponentProps<'section'>) => {
+const AllBlogs = ({ className, ...props }: React.ComponentProps<'section'>) => {
   const { allBlogs } = useLoaderData<HomeLoaderResponse>();
   const navigation = useNavigation();
   const blogs = allBlogs?.blogs ?? [];
@@ -87,7 +84,16 @@ const AllBlogs = ({
             variants={listVariants}
           >
             {blogs.map(
-              ({ slug, banner, title, content, author, publishedAt }) => (
+              ({
+                slug,
+                banner,
+                title,
+                content,
+                author,
+                publishedAt,
+                updatedAt,
+                createdAt,
+              }) => (
                 <motion.li
                   key={slug}
                   className='min-w-0'
@@ -101,7 +107,12 @@ const AllBlogs = ({
                     content={content}
                     slug={slug}
                     authorName={getUsername(author)}
-                    publishedAt={publishedAt ?? new Date().toISOString()}
+                    publishedAt={
+                      publishedAt ??
+                      updatedAt ??
+                      createdAt ??
+                      new Date().toISOString()
+                    }
                   />
                 </motion.li>
               ),

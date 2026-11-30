@@ -22,20 +22,27 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement;
+    const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    root.classList.remove('light', 'dark');
+    const applyTheme = () => {
+      root.classList.remove('light', 'dark');
 
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light';
+      const resolvedTheme =
+        theme === 'system'
+          ? systemThemeQuery.matches
+            ? 'dark'
+            : 'light'
+          : theme;
 
-      root.classList.add(systemTheme);
-      return;
-    }
+      root.classList.add(resolvedTheme);
+    };
 
-    root.classList.add(theme);
+    applyTheme();
+
+    if (theme !== 'system') return;
+
+    systemThemeQuery.addEventListener('change', applyTheme);
+    return () => systemThemeQuery.removeEventListener('change', applyTheme);
   }, [theme]);
 
   const value = {

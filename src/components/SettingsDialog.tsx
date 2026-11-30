@@ -15,13 +15,8 @@ import {
   DialogClose,
 } from './ui/dialog';
 import { Button } from './ui/button';
-import { Input } from './ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from './ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupInput } from './ui/input-group';
 import { Separator } from './ui/separator';
 import { InputPassword } from './InputPassword';
 
@@ -33,11 +28,11 @@ import { AtSignIcon, MailIcon } from 'lucide-react';
 import type { DialogProps } from '@radix-ui/react-dialog';
 import {
   Field,
+  FieldContent,
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
+  FieldTitle,
 } from '@/components/ui/field';
 import type { ActionResponse } from '@/types';
 import { toast } from 'sonner';
@@ -73,6 +68,40 @@ const passwordFormSchema = z
     message: 'Passwords do not match',
     path: ['confirmPassword'],
   });
+
+const settingsLabelClass =
+  '@md/field-group:w-40! @md/field-group:shrink-0! @md/field-group:grow-0!';
+
+const SettingsSectionHeader = ({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) => (
+  <div className='flex flex-col gap-1'>
+    <h3 className='font-semibold'>{title}</h3>
+    <p className='text-sm text-muted-foreground'>{description}</p>
+  </div>
+);
+
+const SettingsFormFooter = ({ loading }: { loading: boolean }) => (
+  <div className='flex flex-wrap justify-end gap-3'>
+    <Button
+      variant='outline'
+      asChild
+    >
+      <DialogClose>Cancel</DialogClose>
+    </Button>
+    <Button
+      type='submit'
+      disabled={loading}
+    >
+      {loading && <Spinner data-icon='inline-start' />}
+      {loading ? 'Saving...' : 'Save changes'}
+    </Button>
+  </div>
+);
 
 const ProfileSettingsForm = () => {
   const fetcher = useFetcher();
@@ -113,90 +142,100 @@ const ProfileSettingsForm = () => {
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className='flex flex-col gap-6'
+      className='flex flex-col gap-5'
     >
-      <div>
-        <h3 className='font-semibold'>Profile Settings</h3>
-        <p className='text-sm text-muted-foreground'>
-          Update your profile information.
-        </p>
-        <Separator className='my-5' />
-      </div>
+      <SettingsSectionHeader
+        title='Profile Settings'
+        description='Update your profile information.'
+      />
+      <Separator />
       <FieldGroup className='gap-4'>
-        <FieldSet
-          className='grid items-start gap-4 lg:grid-cols-[1fr_2fr]'
+        <Field
+          orientation='responsive'
+          data-invalid={Boolean(
+            form.formState.errors.firstName || form.formState.errors.lastName,
+          )}
           data-disabled={loading}
         >
-          <FieldLegend
-            variant='label'
+          <FieldTitle
             className={cn(
-              'mb-0 text-sm leading-none font-medium',
+              settingsLabelClass,
               (form.formState.errors.firstName ||
                 form.formState.errors.lastName) &&
                 'text-destructive',
             )}
           >
             Name
-          </FieldLegend>
-          <div className='grid gap-4 md:grid-cols-2'>
-            <Controller
-              control={form.control}
-              name='firstName'
-              render={({ field, fieldState }) => (
-                <Field
-                  data-invalid={fieldState.invalid}
-                  data-disabled={loading}
-                >
-                  <FieldLabel
-                    htmlFor='firstName'
-                    className='md:sr-only'
+          </FieldTitle>
+          <FieldContent className='min-w-0'>
+            <div className='flex min-w-0 flex-col gap-4 @md/field-group:flex-row'>
+              <Controller
+                control={form.control}
+                name='firstName'
+                render={({ field, fieldState }) => (
+                  <Field
+                    className='min-w-0 flex-1'
+                    data-invalid={fieldState.invalid}
+                    data-disabled={loading}
                   >
-                    First Name
-                  </FieldLabel>
-                  <Input
-                    type='text'
-                    {...field}
-                    id='firstName'
-                    aria-invalid={fieldState.invalid}
-                    placeholder='John'
-                    disabled={loading}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-            <Controller
-              control={form.control}
-              name='lastName'
-              render={({ field, fieldState }) => (
-                <Field
-                  data-invalid={fieldState.invalid}
-                  data-disabled={loading}
-                >
-                  <FieldLabel
-                    htmlFor='lastName'
-                    className='md:sr-only'
+                    <FieldLabel
+                      htmlFor='firstName'
+                      className='text-xs text-muted-foreground'
+                    >
+                      First Name
+                    </FieldLabel>
+                    <InputGroup>
+                      <InputGroupInput
+                        className='min-w-0'
+                        type='text'
+                        {...field}
+                        id='firstName'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='John'
+                        disabled={loading}
+                      />
+                    </InputGroup>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name='lastName'
+                render={({ field, fieldState }) => (
+                  <Field
+                    className='min-w-0 flex-1'
+                    data-invalid={fieldState.invalid}
+                    data-disabled={loading}
                   >
-                    Last Name
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    type='text'
-                    id='lastName'
-                    aria-invalid={fieldState.invalid}
-                    placeholder='Doe'
-                    disabled={loading}
-                  />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </div>
-        </FieldSet>
+                    <FieldLabel
+                      htmlFor='lastName'
+                      className='text-xs text-muted-foreground'
+                    >
+                      Last Name
+                    </FieldLabel>
+                    <InputGroup>
+                      <InputGroupInput
+                        className='min-w-0'
+                        {...field}
+                        type='text'
+                        id='lastName'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='Doe'
+                        disabled={loading}
+                      />
+                    </InputGroup>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </div>
+          </FieldContent>
+        </Field>
         <Separator className='my-1' />
         <Controller
           defaultValue={user?.email}
@@ -204,14 +243,20 @@ const ProfileSettingsForm = () => {
           name='email'
           render={({ field, fieldState }) => (
             <Field
+              orientation='responsive'
               data-invalid={fieldState.invalid}
               data-disabled={loading}
-              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
-              <FieldLabel htmlFor='email'>Email</FieldLabel>
-              <div className='flex min-w-0 flex-col gap-2'>
+              <FieldLabel
+                htmlFor='email'
+                className={settingsLabelClass}
+              >
+                Email
+              </FieldLabel>
+              <FieldContent className='min-w-0'>
                 <InputGroup>
                   <InputGroupInput
+                    className='min-w-0'
                     {...field}
                     type='email'
                     id='email'
@@ -226,25 +271,31 @@ const ProfileSettingsForm = () => {
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
-              </div>
+              </FieldContent>
             </Field>
           )}
         />
-      <Separator className='my-5' />
+        <Separator className='my-1' />
         <Controller
           defaultValue={user?.username}
           control={form.control}
           name='username'
           render={({ field, fieldState }) => (
             <Field
+              orientation='responsive'
               data-invalid={fieldState.invalid}
               data-disabled={loading}
-              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
-              <FieldLabel htmlFor='username'>Username</FieldLabel>
-              <div className='flex min-w-0 flex-col gap-2'>
+              <FieldLabel
+                htmlFor='username'
+                className={settingsLabelClass}
+              >
+                Username
+              </FieldLabel>
+              <FieldContent className='min-w-0'>
                 <InputGroup>
                   <InputGroupInput
+                    className='min-w-0'
                     {...field}
                     type='text'
                     id='username'
@@ -259,28 +310,13 @@ const ProfileSettingsForm = () => {
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
-              </div>
+              </FieldContent>
             </Field>
           )}
         />
       </FieldGroup>
-      <Separator className='my-5' />
-      <div className='flex justify-end gap-3'>
-        <Button
-          variant='outline'
-          asChild
-        >
-          <DialogClose>Cancel</DialogClose>
-        </Button>
-
-        <Button
-          type='submit'
-          disabled={loading}
-        >
-          {loading && <Spinner data-icon='inline-start' />}
-          {loading ? 'Saving...' : 'Save Changes'}
-        </Button>
-      </div>
+      <Separator />
+      <SettingsFormFooter loading={loading} />
     </form>
   );
 };
@@ -322,27 +358,32 @@ const PasswordSettingsForm = () => {
   );
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)}>
-      <div>
-        <h3 className='font-semibold'>Password Settings</h3>
-        <p className='text-sm text-muted-foreground'>
-          Update your account password.
-        </p>
-        <Separator className='my-5' />
-      </div>
-
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      className='flex flex-col gap-5'
+    >
+      <SettingsSectionHeader
+        title='Password Settings'
+        description='Update your account password.'
+      />
+      <Separator />
       <FieldGroup className='gap-4'>
         <Controller
           control={form.control}
           name='password'
           render={({ field, fieldState }) => (
             <Field
+              orientation='responsive'
               data-invalid={fieldState.invalid}
               data-disabled={loading}
-              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
-              <FieldLabel htmlFor='new-password'>New Password</FieldLabel>
-              <div className='flex min-w-0 flex-col gap-2'>
+              <FieldLabel
+                htmlFor='new-password'
+                className={settingsLabelClass}
+              >
+                New Password
+              </FieldLabel>
+              <FieldContent className='min-w-0'>
                 <InputPassword
                   {...field}
                   id='new-password'
@@ -354,7 +395,7 @@ const PasswordSettingsForm = () => {
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
-              </div>
+              </FieldContent>
             </Field>
           )}
         />
@@ -364,12 +405,17 @@ const PasswordSettingsForm = () => {
           name='confirmPassword'
           render={({ field, fieldState }) => (
             <Field
+              orientation='responsive'
               data-invalid={fieldState.invalid}
               data-disabled={loading}
-              className='grid gap-2 items-start lg:grid-cols-[1fr_2fr]'
             >
-              <FieldLabel htmlFor='confirm-password'>Confirm Password</FieldLabel>
-              <div className='flex min-w-0 flex-col gap-2'>
+              <FieldLabel
+                htmlFor='confirm-password'
+                className={settingsLabelClass}
+              >
+                Confirm Password
+              </FieldLabel>
+              <FieldContent className='min-w-0'>
                 <InputPassword
                   {...field}
                   id='confirm-password'
@@ -381,28 +427,13 @@ const PasswordSettingsForm = () => {
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
-              </div>
+              </FieldContent>
             </Field>
           )}
         />
       </FieldGroup>
-      <Separator className='my-5' />
-      <div className='flex justify-end gap-3'>
-        <Button
-          variant='outline'
-          asChild
-        >
-          <DialogClose>Cancel</DialogClose>
-        </Button>
-
-        <Button
-          type='submit'
-          disabled={loading}
-        >
-          {loading && <Spinner data-icon='inline-start' />}
-          {loading ? 'Updating...' : 'Update Changes'}
-        </Button>
-      </div>
+      <Separator />
+      <SettingsFormFooter loading={loading} />
     </form>
   );
 };
@@ -414,10 +445,10 @@ const SettingsDialog = ({
   return (
     <Dialog {...props}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-4xl'>
+      <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-4! overflow-hidden p-4! min-[240px]:gap-6! min-[240px]:p-6! sm:max-w-4xl!'>
         <DialogHeader>
-          <DialogTitle>
-            <h2 className='text-2xl'>Settings</h2>
+          <DialogTitle className='text-sm min-[240px]:text-2xl'>
+            Settings
           </DialogTitle>
           <DialogDescription className='sr-only'>
             Manage your profile and password settings.
@@ -425,16 +456,32 @@ const SettingsDialog = ({
         </DialogHeader>
         <Tabs
           defaultValue='profile'
-          className='gap-5'
+          className='min-h-0 min-w-0 flex-1 gap-5'
         >
-          <TabsList className='w-full'>
-            <TabsTrigger value='profile'>Profile</TabsTrigger>
-            <TabsTrigger value='password'>Password</TabsTrigger>
+          <TabsList className='grid h-auto w-full grid-cols-1 group-data-horizontal/tabs:h-auto min-[240px]:grid-cols-2 min-[240px]:group-data-horizontal/tabs:h-9'>
+            <TabsTrigger
+              value='profile'
+              className='h-9 min-w-0 px-1! text-xs! min-[240px]:h-[calc(100%-1px)] min-[240px]:px-2! min-[240px]:text-sm!'
+            >
+              Profile
+            </TabsTrigger>
+            <TabsTrigger
+              value='password'
+              className='h-9 min-w-0 px-1! text-xs! min-[240px]:h-[calc(100%-1px)] min-[240px]:px-2! min-[240px]:text-sm!'
+            >
+              Password
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value='profile'>
+          <TabsContent
+            value='profile'
+            className='min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto'
+          >
             <ProfileSettingsForm />
           </TabsContent>
-          <TabsContent value='password'>
+          <TabsContent
+            value='password'
+            className='min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto'
+          >
             <PasswordSettingsForm />
           </TabsContent>
         </Tabs>

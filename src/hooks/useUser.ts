@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { User } from '@/types';
 
-export type UserResponse = Pick<User, 'username' | 'email' | 'role'>;
+export type UserResponse = Pick<User, '_id' | 'username' | 'email' | 'role'>;
 
 const USER_STORAGE_KEY = 'user';
 

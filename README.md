@@ -50,7 +50,7 @@ Columnly is a modern blogging platform where readers discover articles and edito
 | **columnly-frontend** (this repo) | React 19 · TypeScript · Vite · Tailwind CSS 4 | Public site and admin dashboard |
 | **[columnly-api](https://github.com/RexSixT9/columnly-api)** | Express 5 · TypeScript · MongoDB · Mongoose | REST API, authentication, storage |
 
-The frontend is a single-page application that talks to the API over `/api/v1`. It uses React Router data APIs (`loaders` and `actions`) for data fetching and mutations, keeps the short-lived access token in `localStorage`, and relies on an HTTP-only refresh cookie to renew sessions.
+The frontend is a single-page application that talks to the API over `/api/v1`. It uses React Router data APIs (`loaders` and `actions`) for data fetching and mutations, keeps the short-lived access token in memory, and relies on an HTTP-only refresh cookie to renew sessions.
 
 ## Screenshots
 
@@ -136,7 +136,7 @@ The frontend is a single-page application that talks to the API over `/api/v1`. 
 | Forms & validation | React Hook Form, Zod, `@hookform/resolvers` |
 | Tables | TanStack Table |
 | Editor | Tiptap 3 + `tiptap-markdown` |
-| HTTP client | Axios (`withCredentials: true`) |
+| HTTP client | Axios (bearer token interceptor, cookie-based refresh) |
 | Notifications | Sonner |
 | Theming | `next-themes` |
 | Dates | `date-fns` |
@@ -149,7 +149,7 @@ flowchart LR
     subgraph Frontend["Frontend · columnly (this repo)"]
         UI["React pages & components"]
         Router["React Router<br/>loaders · actions"]
-        Store["localStorage<br/>accessToken · user"]
+        Store["memory accessToken<br/>localStorage user"]
         UI --> Router
         Router --> Store
     end
@@ -340,14 +340,20 @@ The client is created in [`src/api/index.ts`](src/api/index.ts):
 
 ```ts
 import axios from 'axios';
+import { getAccessToken } from '@/lib/tokenStore';
 
 export const columnlyApi = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  withCredentials: true,
+});
+
+columnlyApi.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
 ```
 
-`withCredentials: true` is required so the browser sends and receives the HTTP-only `refreshToken` cookie.
+The access token lives only in memory for the current page load. `withCredentials: true` is passed on auth calls (login, register, refresh, logout) so the browser sends and receives the HTTP-only `refreshToken` cookie.
 
 The API rotates that cookie on every refresh, so the client must rely on the browser to send it automatically. A replayed/rotated token returns `TokenReuseDetected` and revokes every session; the refresh loader treats any 401 as a sign-out. Changing a password also revokes all sessions, so the settings action clears local credentials and asks the user to sign in again.
 
@@ -374,7 +380,17 @@ The app is a static SPA, so any host that serves files works:
 4. Add an SPA rewrite so unknown paths fall back to `index.html` (React Router handles the route).
 5. Add the deployed origin to the API's CORS allow-list in `columnly-api/src/config/index.ts`.
 
-> The access token is kept in `localStorage`, so the site should be served over HTTPS in production. Both the web client and the API must use the same scheme and host conventions for the refresh cookie to be accepted.
+> The access token is kept in memory, so the site should be served over HTTPS in production. Both the web client and the API must use the same scheme and host conventions for the refresh cookie to be accepted.
+
+### Deployment security headers
+
+A CSP `<meta>` tag cannot set `frame-ancestors`, so set these headers at the host/reverse proxy:
+
+- **Content-Security-Policy** — restrict scripts, styles, images, and API/Cloudinary origins.
+- **Referrer-Policy** — e.g. `strict-origin-when-cross-origin`.
+- **X-Content-Type-Options** — `nosniff`.
+- **X-Frame-Options** `DENY` and/or CSP `frame-ancestors 'none'` — block clickjacking.
+- **HTTPS** — redirect HTTP to HTTPS and enable HSTS.
 
 ## Troubleshooting
 

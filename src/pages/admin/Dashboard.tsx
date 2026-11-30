@@ -22,6 +22,7 @@ import { columns } from '@/components/blog-table-columns';
 import { CommentList } from '@/components/CommentList';
 import UserCard from '@/components/UserCard';
 import { PageHeader } from '@/components/PageHeader';
+import { AdminPage } from '@/components/layouts/AdminPage';
 import {
   MetricCardSkeleton,
   TableSkeleton,
@@ -95,7 +96,7 @@ export const Dashboard = () => {
   const isLoading = navigation.state === 'loading';
 
   return (
-    <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
+    <AdminPage>
       <PageHeader
         title='Dashboard'
         description='A quick overview of activity across Columnly.'
@@ -196,6 +197,6 @@ export const Dashboard = () => {
           )}
         </SectionCard>
       </div>
-    </div>
+    </AdminPage>
   );
 };

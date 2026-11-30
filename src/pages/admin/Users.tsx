@@ -13,6 +13,8 @@ import {
 import { UserRoundIcon } from 'lucide-react';
 
 import UserCard from '@/components/UserCard';
+import { AdminPage } from '@/components/layouts/AdminPage';
+import { AdminListFooter } from '@/components/layouts/AdminListFooter';
 import { PageHeader } from '@/components/PageHeader';
 import { UserGridSkeleton } from '@/components/feedback/ContentSkeletons';
 import { useUser } from '@/hooks/useUser';
@@ -39,7 +41,7 @@ export const Users = () => {
   }, [limit, searchParams, setSearchParams]);
 
   return (
-    <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8'>
+    <AdminPage>
       <PageHeader
         title='All Users'
         description='Browse accounts and remove users when needed.'
@@ -87,27 +89,23 @@ export const Users = () => {
         </div>
       )}
 
-      {users.length > 0 && (
-        <div className='flex justify-center'>
-          {hasMoreUsers ? (
-            <Button
-              variant='outline'
-              onClick={handleLoadMore}
-              disabled={isLoading}
-            >
-              {isLoading && <Spinner data-icon='inline-start' />}
-              Load More
-            </Button>
-          ) : (
-            <div className='flex flex-col items-center gap-1 text-center text-sm'>
-              <p className='font-medium'>All users loaded</p>
-              <p className='text-muted-foreground'>
-                You have reached the end of the user list.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+      <AdminListFooter
+        noun='users'
+        from={total === 0 ? 0 : 1}
+        to={users.length}
+        total={total}
+      >
+        {hasMoreUsers ? (
+          <Button
+            variant='outline'
+            onClick={handleLoadMore}
+            disabled={isLoading}
+          >
+            {isLoading && <Spinner data-icon='inline-start' />}
+            Load More
+          </Button>
+        ) : null}
+      </AdminListFooter>
+    </AdminPage>
   );
 };

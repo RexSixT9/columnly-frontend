@@ -1,5 +1,6 @@
 import { data, redirect } from 'react-router';
 import { columnlyApi } from '@/api';
+import { getAccessToken } from '@/lib/tokenStore';
 
 import type { LoaderFunction } from 'react-router';
 import type { PaginatedResponse, Blog, User, Comment } from '@/types';
@@ -16,11 +17,14 @@ export type DashboardData = {
 };
 
 const dashboardLoader: LoaderFunction = async () => {
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
   if (!accessToken) return redirect('/');
 
   try {
     const blogsResponse = await columnlyApi.get('/blogs', {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
       params: {
         limit: 5,
       },

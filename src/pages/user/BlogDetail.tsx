@@ -8,6 +8,7 @@ import { AxiosError } from 'axios';
 import Avatar from 'react-avatar';
 
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Page } from '@/components/Page';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
@@ -52,6 +53,37 @@ import {
 import type { Comment } from '@/types';
 import type { DropdownMenuProps } from '@radix-ui/react-dropdown-menu';
 
+const copyTextToClipboard = async (text: string) => {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Fall through to the legacy path when permission is denied.
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.contentEditable = 'true';
+  textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '-9999px';
+  textarea.style.opacity = '0';
+
+  document.body.appendChild(textarea);
+  try {
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    if (!document.execCommand('copy')) {
+      throw new Error('Copy command was rejected');
+    }
+  } finally {
+    document.body.removeChild(textarea);
+  }
+};
+
 interface ShareDropdownProps extends DropdownMenuProps {
   blogTitle: string;
 }
@@ -74,13 +106,13 @@ export const ShareDropdown = ({
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(blogUrl);
+      await copyTextToClipboard(window.location.href);
       toast.success('Blog URL copied to clipboard');
     } catch (err) {
       toast.error('Failed to copy URL');
       console.error('Failed to copy URL:', err);
     }
-  }, [blogUrl]);
+  }, []);
 
   const shareOnSocial = useCallback((platformUrl: string) => {
     window.open(platformUrl, '_blank', 'noopener,noreferrer');
@@ -121,6 +153,7 @@ export const BlogDetail = () => {
   const navigate = useNavigate();
   const loggedInUser = useUser();
   const { blog, comments } = useLoaderData() as PublicBlogDetailData;
+  const isDraft = blog.status === 'draft';
 
   const revalidator = useRevalidator();
   const userEmail = loggedInUser?.email;
@@ -184,8 +217,23 @@ export const BlogDetail = () => {
     [blog.content],
   );
 
+  const isAuthor =
+    Boolean(
+      loggedInUser?._id &&
+      blog.author?._id &&
+      String(loggedInUser._id) === String(blog.author._id),
+    ) ||
+    Boolean(
+      loggedInUser?.email &&
+      blog.author?.email &&
+      loggedInUser.email === blog.author.email,
+    );
+
+  const canPreviewDraft =
+    !isDraft || loggedInUser?.role === 'admin' || isAuthor;
+
   const handleLike = useCallback(async () => {
-    if (isLiking || !loggedInUser) return;
+    if (isDraft || isLiking || !loggedInUser) return;
 
     const willLike = !isLiked;
     setIsLiking(true);
@@ -247,10 +295,20 @@ export const BlogDetail = () => {
     } finally {
       setIsLiking(false);
     }
-  }, [blog._id, isLiked, isLiking, likesCount, loggedInUser, revalidate]);
+  }, [
+    blog._id,
+    isDraft,
+    isLiked,
+    isLiking,
+    likesCount,
+    loggedInUser,
+    revalidate,
+  ]);
 
   const handleCommentSubmit = useCallback(
     async (content: string) => {
+      if (isDraft) return false;
+
       setIsSubmittingComment(true);
 
       try {
@@ -276,7 +334,7 @@ export const BlogDetail = () => {
         setIsSubmittingComment(false);
       }
     },
-    [blog._id, commentsCount, revalidate],
+    [blog._id, commentsCount, isDraft, revalidate],
   );
 
   const handleCommentDelete = useCallback(
@@ -305,6 +363,23 @@ export const BlogDetail = () => {
     [blog._id, commentsCount, revalidate],
   );
 
+  // Defence in depth: the API already hides drafts from other readers, but do
+  // not render one if a stale or misconfigured response slips through.
+  if (!canPreviewDraft) {
+    return (
+      <Page>
+        <div className='container mx-auto max-w-180 px-4 py-16 text-center sm:px-6 lg:px-8'>
+          <h1 className='text-2xl font-semibold tracking-tight'>
+            Draft not available
+          </h1>
+          <p className='mt-2 text-sm text-muted-foreground'>
+            This article is not published yet.
+          </p>
+        </div>
+      </Page>
+    );
+  }
+
   return (
     <Page>
       <article className='relative container mx-auto max-w-180 px-4 pt-6 pb-12 sm:px-6 lg:px-8'>
@@ -323,6 +398,15 @@ export const BlogDetail = () => {
             <h1 className='min-w-0 text-3xl leading-tight font-semibold wrap-anywhere text-balance md:text-4xl'>
               {blog.title}
             </h1>
+
+            {isDraft && (
+              <Badge
+                variant='secondary'
+                className='w-fit capitalize'
+              >
+                Draft — not published
+              </Badge>
+            )}
 
             <div className='flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground'>
               <div className='flex items-center gap-2'>
@@ -348,58 +432,75 @@ export const BlogDetail = () => {
                 className='hidden rounded-full data-[orientation=vertical]:size-1 sm:block'
               />
 
-              <time dateTime={blog.publishedAt}>
-                {blog.publishedAt
-                  ? new Date(blog.publishedAt).toLocaleDateString('en-US', {
-                      dateStyle: 'medium',
-                    })
-                  : 'Not published'}
-              </time>
+              {isDraft ? (
+                <span>
+                  Updated{' '}
+                  {new Date(blog.updatedAt).toLocaleDateString('en-US', {
+                    dateStyle: 'medium',
+                  })}
+                </span>
+              ) : (
+                <time dateTime={blog.publishedAt ?? undefined}>
+                  {blog.publishedAt
+                    ? new Date(blog.publishedAt).toLocaleDateString('en-US', {
+                        dateStyle: 'medium',
+                      })
+                    : 'Published date unavailable'}
+                </time>
+              )}
             </div>
 
-            <div className='flex flex-wrap items-center gap-2'>
-              <Button
-                variant={isLiked ? 'secondary' : 'ghost'}
-                aria-pressed={isLiked}
-                aria-label={isLiked ? 'Unlike article' : 'Like article'}
-                title={
-                  loggedInUser ? undefined : 'Sign in to like this article'
-                }
-                disabled={!loggedInUser || isLiking}
-                onClick={handleLike}
-              >
-                {isLiking ? (
-                  <Spinner data-icon='inline-start' />
-                ) : (
-                  <ThumbsUpIcon
-                    data-icon='inline-start'
-                    className={cn(isLiked && 'fill-current')}
-                  />
-                )}
-                {likesCount}
-              </Button>
+            {!isDraft && (
+              <div className='flex flex-wrap items-center gap-2'>
+                <Button
+                  variant={isLiked ? 'secondary' : 'ghost'}
+                  aria-pressed={isLiked}
+                  aria-label={isLiked ? 'Unlike article' : 'Like article'}
+                  title={
+                    loggedInUser ? undefined : 'Sign in to like this article'
+                  }
+                  disabled={!loggedInUser || isLiking}
+                  onClick={handleLike}
+                >
+                  {isLiking ? (
+                    <Spinner data-icon='inline-start' />
+                  ) : (
+                    <ThumbsUpIcon
+                      data-icon='inline-start'
+                      className={cn(isLiked && 'fill-current')}
+                    />
+                  )}
+                  {likesCount}
+                </Button>
 
-              <Button
-                variant='ghost'
-                asChild
-              >
-                <a href='#comments'>
-                  <MessageSquareIcon data-icon='inline-start' />
-                  {commentsCount}
-                </a>
-              </Button>
-
-              <ShareDropdown blogTitle={blog.title}>
                 <Button
                   variant='ghost'
-                  className='sm:ms-auto'
+                  asChild
                 >
-                  <Share2Icon data-icon='inline-start' />
-                  Share
+                  <a href='#comments'>
+                    <MessageSquareIcon data-icon='inline-start' />
+                    {commentsCount}
+                  </a>
                 </Button>
-              </ShareDropdown>
-            </div>
+
+                <ShareDropdown blogTitle={blog.title}>
+                  <Button
+                    variant='ghost'
+                    className='sm:ms-auto'
+                  >
+                    <Share2Icon data-icon='inline-start' />
+                    Share
+                  </Button>
+                </ShareDropdown>
+              </div>
+            )}
           </div>
+
+          {isDraft && (
+            <p className='rounded-lg border border-dashed bg-muted/40 px-4 py-3 text-sm text-muted-foreground'>
+              This draft is not published. Only you and admins can preview it.
+            </p>
+          )}
 
           <Separator className='opacity-40' />
 
@@ -428,47 +529,53 @@ export const BlogDetail = () => {
           </div>
         </div>
 
-        <Separator className='my-8' />
+        {!isDraft && (
+          <>
+            <Separator className='my-8' />
 
-        <section
-          id='comments'
-          className='flex scroll-mt-24 flex-col gap-4'
-        >
-          <div className='flex flex-col gap-1'>
-            <h2 className='text-xl font-semibold tracking-tight'>Comments</h2>
-            <p className='text-sm text-muted-foreground'>
-              Share a thought or join the discussion.
-            </p>
-          </div>
+            <section
+              id='comments'
+              className='flex flex-col gap-4'
+            >
+              <div className='flex flex-col gap-1'>
+                <h2 className='text-xl font-semibold tracking-tight'>
+                  Comments
+                </h2>
+                <p className='text-sm text-muted-foreground'>
+                  Share a thought or join the discussion.
+                </p>
+              </div>
 
-          <CommentForm
-            isSubmitting={isSubmittingComment}
-            disabled={!loggedInUser}
-            onSubmit={handleCommentSubmit}
-          />
+              <CommentForm
+                isSubmitting={isSubmittingComment}
+                disabled={!loggedInUser}
+                onSubmit={handleCommentSubmit}
+              />
 
-          {!loggedInUser && (
-            <p className='text-sm text-muted-foreground'>
-              Sign in to post a comment.
-            </p>
-          )}
+              {!loggedInUser && (
+                <p className='text-sm text-muted-foreground'>
+                  Sign in to post a comment.
+                </p>
+              )}
 
-          <CommentList
-            comments={comments}
-            onDelete={handleCommentDelete}
-            canDelete={(comment) =>
-              Boolean(
-                loggedInUser &&
-                comment.user &&
-                (loggedInUser.role === 'admin' ||
-                  comment.user.username === loggedInUser.username),
-              )
-            }
-            deletingCommentId={deletingCommentId}
-            emptyTitle='No comments yet'
-            emptyDescription='Be the first to share your thoughts on this article.'
-          />
-        </section>
+              <CommentList
+                comments={comments}
+                onDelete={handleCommentDelete}
+                canDelete={(comment) =>
+                  Boolean(
+                    loggedInUser &&
+                    comment.user &&
+                    (loggedInUser.role === 'admin' ||
+                      comment.user.username === loggedInUser.username),
+                  )
+                }
+                deletingCommentId={deletingCommentId}
+                emptyTitle='No comments yet'
+                emptyDescription='Be the first to share your thoughts on this article.'
+              />
+            </section>
+          </>
+        )}
       </article>
     </Page>
   );

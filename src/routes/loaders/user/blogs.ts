@@ -8,17 +8,23 @@ import type { Blog, PaginatedResponse } from '@/types';
 import { AxiosError } from 'axios';
 
 const userBlogLoader: LoaderFunction = async ({ request }) => {
-
   try {
     const url = new URL(request.url);
-    const response = await columnlyApi.get('/blogs', {
-      params: Object.fromEntries(url.searchParams),
-    });
+    const allowed = ['limit', 'offset'];
+    const params = Object.fromEntries(
+      [...url.searchParams].filter(([key]) => allowed.includes(key)),
+    );
+    const response = await columnlyApi.get<PaginatedResponse<Blog, 'blogs'>>(
+      '/blogs',
+      { params: { ...params, status: 'published' } },
+    );
 
-    const data = response.data as PaginatedResponse<Blog, 'blogs'>;
+    const result = response.data;
 
-    return data;
-    
+    return {
+      ...result,
+      blogs: result.blogs.filter((blog) => blog.status === 'published'),
+    };
   } catch (error) {
     if (error instanceof AxiosError) {
       throw data(error.response?.data.message || error.message, {

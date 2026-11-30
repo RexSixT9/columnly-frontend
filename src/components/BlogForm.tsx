@@ -13,6 +13,16 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import { GalleryThumbnailsIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -54,6 +64,9 @@ export const BlogForm: React.FC<BlogFormProps> = ({
     content: defaultValues?.content || '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [pendingDraftSave, setPendingDraftSave] = useState<BlogFormData | null>(
+    null,
+  );
 
   const [bannerPreview, setBannerPreview] = useState<string | undefined>(
     defaultValues?.bannerUrl,
@@ -98,14 +111,18 @@ export const BlogForm: React.FC<BlogFormProps> = ({
           return;
         }
 
-        onSubmit(
-          {
-            title: data.title,
-            content: data.content,
-            banner_image: data.banner_image,
-          },
-          nextStatus,
-        );
+        const payload: BlogFormData = {
+          title: data.title,
+          content: data.content,
+          banner_image: data.banner_image,
+        };
+
+        if (status === 'published' && nextStatus === 'draft') {
+          setPendingDraftSave(payload);
+          return;
+        }
+
+        onSubmit(payload, nextStatus);
       }}
     >
       <FieldGroup className='gap-5'>
@@ -251,9 +268,7 @@ export const BlogForm: React.FC<BlogFormProps> = ({
           >
             {data.title.length}/180
           </p>
-          {errors.title && (
-            <FieldError errors={[{ message: errors.title }]} />
-          )}
+          {errors.title && <FieldError errors={[{ message: errors.title }]} />}
         </Field>
 
         <Field data-invalid={Boolean(errors.content)}>
@@ -314,6 +329,34 @@ export const BlogForm: React.FC<BlogFormProps> = ({
           {status === 'draft' ? 'Publish' : 'Update'}
         </Button>
       </div>
+
+      <AlertDialog
+        open={Boolean(pendingDraftSave)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDraftSave(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Move this blog to drafts?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Readers will no longer be able to find or open this article.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              type='button'
+              onClick={() => {
+                if (pendingDraftSave) onSubmit(pendingDraftSave, 'draft');
+                setPendingDraftSave(null);
+              }}
+            >
+              Move to drafts
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 };

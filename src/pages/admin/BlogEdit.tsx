@@ -1,10 +1,17 @@
-import { useEffect } from 'react';
-import { Link, useLoaderData, useFetcher, useNavigation } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Link,
+  useFetcher,
+  useLoaderData,
+  useNavigate,
+  useNavigation,
+} from 'react-router';
 import { ArrowLeftIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { getErrorMessage } from '@/lib/utils';
 import { BlogForm } from '@/components/BlogForm';
+import { AdminPage } from '@/components/layouts/AdminPage';
 import { PageHeader } from '@/components/PageHeader';
 import { BlogFormSkeleton } from '@/components/feedback/ContentSkeletons';
 import { Button } from '@/components/ui/button';
@@ -12,29 +19,41 @@ import { Button } from '@/components/ui/button';
 import type { ActionResponse, Blog } from '@/types';
 
 export const BlogEdit = () => {
+  const navigate = useNavigate();
   const loaderData = useLoaderData() as { blog: Blog };
   const fetcher = useFetcher();
   const navigation = useNavigation();
   const result = fetcher.data as ActionResponse | undefined;
   const blog = loaderData.blog;
+  const [submittedStatus, setSubmittedStatus] = useState<Blog['status']>(
+    blog.status,
+  );
+  const handledResult = useRef<ActionResponse | undefined>(undefined);
 
   useEffect(() => {
-    if (!result) return;
+    if (!result || handledResult.current === result) return;
+    handledResult.current = result;
 
     if (result.ok) {
-      toast.success('Blog post updated successfully!', {
-        description: 'Your changes have been saved.',
-      });
+      toast.success(
+        submittedStatus === 'published'
+          ? 'Blog published successfully!'
+          : 'Draft saved successfully!',
+        {
+          description: 'Returning to the blog list.',
+        },
+      );
+      navigate('/admin/blogs');
       return;
     }
 
     toast.error(getErrorMessage(result.err, 'Failed to update blog post.'), {
       description: 'Please try again.',
     });
-  }, [result]);
+  }, [navigate, result, submittedStatus]);
 
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6'>
+    <AdminPage size='narrow'>
       <PageHeader
         title='Edit Blog'
         description='Update the article, banner, or publishing status.'
@@ -66,6 +85,7 @@ export const BlogEdit = () => {
             status: blog.status,
           }}
           onSubmit={({ title, content, banner_image }, status) => {
+            setSubmittedStatus(status);
             const formData = new FormData();
 
             if (banner_image) formData.append('banner_image', banner_image);
@@ -80,6 +100,6 @@ export const BlogEdit = () => {
           }}
         />
       )}
-    </div>
+    </AdminPage>
   );
 };

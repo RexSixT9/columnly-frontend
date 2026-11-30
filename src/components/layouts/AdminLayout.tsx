@@ -8,7 +8,7 @@ const AdminLayout = () => {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className='relative max-h-[calc(100dvh-16px)] overflow-auto '>
+      <SidebarInset className='relative min-w-0 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto'>
         <TopAppBar />
         <Outlet />
       </SidebarInset>

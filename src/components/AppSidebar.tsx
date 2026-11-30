@@ -10,6 +10,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from './ui/sidebar';
 import Logo from '@/components/layouts/Logo';
 
@@ -20,6 +21,8 @@ import {
   UserIcon,
 } from 'lucide-react';
 import SidebarUserMenu from './SidebarUserMenu';
+
+import { cn } from '@/lib/utils';
 
 const MAIN_MENU = [
   {
@@ -48,6 +51,9 @@ export const AppSidebar = ({
   ...props
 }: React.ComponentProps<typeof Sidebar>) => {
   const location = useLocation();
+  const { state, isMobile } = useSidebar();
+  const isCollapsed = !isMobile && state === 'collapsed';
+
   return (
     <Sidebar
       {...props}
@@ -56,8 +62,24 @@ export const AppSidebar = ({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className='flex h-10 min-w-0 items-center px-2'>
-              <Logo />
+            <div
+              className={cn(
+                'flex h-10 min-w-0 items-center px-2',
+                isCollapsed && 'justify-center px-0',
+              )}
+            >
+              {isCollapsed ? (
+                <Link
+                  to='/'
+                  viewTransition
+                  aria-label='Columnly home'
+                  className='flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary'
+                >
+                  <TextIcon className='size-4' />
+                </Link>
+              ) : (
+                <Logo />
+              )}
             </div>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -72,7 +94,11 @@ export const AppSidebar = ({
                 <SidebarMenuButton
                   asChild
                   tooltip={item.label}
-                  isActive={location.pathname === item.url}
+                  className='data-active:bg-brand/10 data-active:text-brand'
+                  isActive={
+                    location.pathname === item.url ||
+                    location.pathname.startsWith(`${item.url}/`)
+                  }
                 >
                   <Link
                     to={item.url}

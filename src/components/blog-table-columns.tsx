@@ -83,13 +83,13 @@ export const columns: ColumnDef<Blog>[] = [
 
       return (
         <Badge
-          variant={isPublished ? 'default' : 'secondary'}
+          variant={isPublished ? 'outline' : 'secondary'}
           className='gap-1.5 capitalize'
         >
           <span
             className={cn(
               'size-1.5 rounded-full',
-              isPublished ? 'bg-primary-foreground' : 'bg-secondary-foreground',
+              isPublished ? 'bg-brand' : 'bg-secondary-foreground',
             )}
           />
           {status}

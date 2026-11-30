@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
@@ -17,6 +17,8 @@ export const Header = ({
 }: React.ComponentProps<'header'>) => {
   const user = useUser();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Link clicks close the menu via the click handler on the panel below;
   // Escape closes it from anywhere.
@@ -24,12 +26,26 @@ export const Header = ({
   useEffect(() => {
     if (!isMenuOpen) return;
 
+    const toggleButton = toggleRef.current;
+    const backgroundRegions = Array.from(
+      document.querySelectorAll<HTMLElement>('main, footer'),
+    );
+    backgroundRegions.forEach((region) => region.toggleAttribute('inert', true));
+
+    menuRef.current
+      ?.querySelector<HTMLElement>('a[href], button:not([disabled])')
+      ?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsMenuOpen(false);
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      backgroundRegions.forEach((region) => region.removeAttribute('inert'));
+      toggleButton?.focus();
+    };
   }, [isMenuOpen]);
 
   return (
@@ -45,6 +61,7 @@ export const Header = ({
 
         <div
           id='mobile-navigation'
+          ref={menuRef}
           onClick={() => setIsMenuOpen(false)}
           className={cn(
             'grow max-md:absolute max-md:top-16 max-md:left-0 max-md:max-h-[calc(100dvh-4rem)] max-md:w-full max-md:overflow-y-auto max-md:[scrollbar-gutter:stable] max-md:overscroll-contain max-md:border-b max-md:bg-background md:flex md:items-center md:justify-between',
@@ -86,6 +103,7 @@ export const Header = ({
         <div className='flex items-center gap-1 ms-auto'>
           <ThemeToggle />
           <Button
+            ref={toggleRef}
             variant='ghost'
             size='icon'
             className='ml-auto md:hidden'

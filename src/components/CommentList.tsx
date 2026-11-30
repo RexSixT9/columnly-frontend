@@ -62,7 +62,6 @@ export const CommentList = ({
         <Fragment key={comment._id}>
           <CommentCard
             content={comment.content}
-            likesCount={comment.likesCount}
             user={comment.user}
             blog={comment.blog}
             createdAt={comment.createdAt}

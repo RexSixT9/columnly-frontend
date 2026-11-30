@@ -37,7 +37,7 @@ export const Tiptap: React.FC<TiptapProps> = ({
     <EditorProvider
       {...props}
       extensions={extensions}
-      editorContainerProps={{ className: 'p-4' }}
+      editorContainerProps={{ className: '@container/editor p-4' }}
       editorProps={{
         ...editorProps,
         attributes: {
