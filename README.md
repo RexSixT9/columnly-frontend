@@ -374,10 +374,10 @@ See the [API README](https://github.com/RexSixT9/columnly-api#endpoints) for req
 
 The app is a static SPA, so any host that serves files works:
 
-1. Set `VITE_API_BASE_URL` to the deployed API URL, including `/api/v1`.
+1. Set `VITE_API_BASE_URL` to `/api/v1`. The included Vercel rewrite forwards `/api/v1/*` to the API origin, keeping the refresh cookie first-party. For local development, Vite proxies `/api/v1` to `http://localhost:3000`.
 2. Run `npm run build` — the output is written to `dist/`.
 3. Deploy `dist/` to Vercel, Netlify, Cloudflare Pages, GitHub Pages or Nginx.
-4. Use an SPA rewrite so unknown paths fall back to `index.html` (React Router handles the route). A ready-made `vercel.json` is included at the repo root and copied into `dist/` during the build.
+4. Use rewrites so `/api/v1/*` proxies to the API and unknown paths fall back to `index.html` (React Router handles the route). A ready-made `vercel.json` is included at the repo root and copied into `dist/` during the build.
 5. Add the deployed origin to the API's CORS allow-list in `columnly-api/src/config/index.ts`.
 
 > The access token is kept in memory, so the site should be served over HTTPS in production. Both the web client and the API must use the same scheme and host conventions for the refresh cookie to be accepted.
