@@ -11,4 +11,39 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              priority: 4,
+            },
+            {
+              name: "router-vendor",
+              test: /node_modules[\\/]react-router[\\/]/,
+              priority: 3,
+            },
+            {
+              name: "motion-vendor",
+              test: /node_modules[\\/](?:motion|motion-dom|motion-utils)[\\/]/,
+              priority: 3,
+            },
+            {
+              name: "radix-vendor",
+              test: /node_modules[\\/](?:@radix-ui|radix-ui)[\\/]/,
+              priority: 3,
+            },
+            {
+              name: "icons-vendor",
+              test: /node_modules[\\/](?:lucide-react|@tabler[\\/]icons-react)[\\/]/,
+              priority: 2,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

@@ -1,16 +1,9 @@
-import { Login } from '@/pages/auth/Login';
-import { Signup } from '@/pages/auth/Signup';
 import { createBrowserRouter } from 'react-router';
 import { signupAction } from './actions/auth/signup';
 import { loginAction } from './actions/auth/login';
 import { refreshTokenLoader } from './loaders/refreshToken';
 import { RootLayout } from '@/components/layouts/Root';
 import { settingsAction } from './actions/user/settings';
-import Home from '@/pages/user/Home';
-import Blogs from '@/pages/user/Blogs';
-import { Latest, Popular } from '@/pages/user/Discover';
-import { Blogs as AdminBlogs } from '@/pages/admin/Blogs';
-import { BlogDetail } from '@/pages/user/BlogDetail';
 import homeLoader from './loaders/user/home';
 import userBlogLoader from './loaders/user/blogs';
 import blogDetailLoader from './loaders/user/blogDetail';
@@ -18,19 +11,13 @@ import AdminLayout from '@/components/layouts/AdminLayout';
 import adminLoader from './loaders/admin/admin';
 import { RootErrorBoundary } from '@/pages/error/Root';
 import NotFound from '@/pages/error/NotFound';
-import { Privacy, Terms } from '@/pages/legal/Legal';
-import { Dashboard } from '@/pages/admin/Dashboard';
 import dashboardLoader from './loaders/admin/dashboard';
 import { blogEditAction } from './actions/admin/blogEdit';
 import { blogsAction } from './actions/admin/blogsAction';
 import allBlogsLoader from './loaders/admin/blogs';
 import allCommentsLoader from './loaders/admin/comments';
-import { Comments } from '@/pages/admin/Comments';
 import allUsersLoader from './loaders/admin/users';
-import { Users } from '@/pages/admin/Users';
-import { BlogCreate } from '@/pages/admin/BlogCreate';
 import { blogCreateAction } from './actions/admin/blogCreate';
-import { BlogEdit } from '@/pages/admin/BlogEdit';
 import RouteFallback from '@/components/RouteFallback';
 import blogDetailWithCommentsLoader from './loaders/user/blogDetailWithComments';
 import {
@@ -46,12 +33,14 @@ import {
 const routes = [
   {
     path: '/login',
-    Component: Login,
+    lazy: () =>
+      import('@/pages/auth/Login').then(({ Login }) => ({ Component: Login })),
     action: loginAction,
   },
   {
     path: '/signup',
-    Component: Signup,
+    lazy: () =>
+      import('@/pages/auth/Signup').then(({ Signup }) => ({ Component: Signup })),
     action: signupAction,
   },
   {
@@ -65,36 +54,57 @@ const routes = [
     children: [
       {
         index: true,
-        Component: Home,
+        lazy: () =>
+          import('@/pages/user/Home').then(({ default: Component }) => ({
+            Component,
+          })),
         loader: homeLoader,
       },
       {
         path: 'blogs',
-        Component: Blogs,
+        lazy: () =>
+          import('@/pages/user/Blogs').then(({ default: Component }) => ({
+            Component,
+          })),
         loader: userBlogLoader,
       },
       {
         path: 'blogs/:slug',
-        Component: BlogDetail,
+        lazy: () =>
+          import('@/pages/user/BlogDetail').then(({ BlogDetail }) => ({
+            Component: BlogDetail,
+          })),
         loader: blogDetailWithCommentsLoader,
       },
       {
         path: 'latest',
-        Component: Latest,
+        lazy: () =>
+          import('@/pages/user/Discover').then(({ Latest }) => ({
+            Component: Latest,
+          })),
         loader: latestBlogsLoader,
       },
       {
         path: 'popular',
-        Component: Popular,
+        lazy: () =>
+          import('@/pages/user/Discover').then(({ Popular }) => ({
+            Component: Popular,
+          })),
         loader: popularBlogsLoader,
       },
       {
         path: 'terms',
-        Component: Terms,
+        lazy: () =>
+          import('@/pages/legal/Legal').then(({ Terms }) => ({
+            Component: Terms,
+          })),
       },
       {
         path: 'privacy',
-        Component: Privacy,
+        lazy: () =>
+          import('@/pages/legal/Legal').then(({ Privacy }) => ({
+            Component: Privacy,
+          })),
       },
       {
         path: '*',
@@ -110,13 +120,17 @@ const routes = [
     children: [
       {
         path: 'dashboard',
-        Component: Dashboard,
+        lazy: () =>
+          import('@/pages/admin/Dashboard').then(({ Dashboard }) => ({
+            Component: Dashboard,
+          })),
         loader: dashboardLoader,
         handle: { breadcrumb: 'Dashboard' },
       },
       {
         path: 'blogs',
-        Component: AdminBlogs,
+        lazy: () =>
+          import('@/pages/admin/Blogs').then(({ Blogs }) => ({ Component: Blogs })),
         loader: allBlogsLoader,
         action: blogsAction,
         handle: {
@@ -125,7 +139,10 @@ const routes = [
       },
       {
         path: 'blogs/create',
-        Component: BlogCreate,
+        lazy: () =>
+          import('@/pages/admin/BlogCreate').then(({ BlogCreate }) => ({
+            Component: BlogCreate,
+          })),
         action: blogCreateAction,
         handle: {
           breadcrumb: 'Create Blog',
@@ -133,7 +150,10 @@ const routes = [
       },
       {
         path: 'blogs/:slug/edit',
-        Component: BlogEdit,
+        lazy: () =>
+          import('@/pages/admin/BlogEdit').then(({ BlogEdit }) => ({
+            Component: BlogEdit,
+          })),
         loader: blogDetailLoader,
         action: blogEditAction,
         handle: {
@@ -146,7 +166,10 @@ const routes = [
       },
       {
         path: 'comments',
-        Component: Comments,
+        lazy: () =>
+          import('@/pages/admin/Comments').then(({ Comments }) => ({
+            Component: Comments,
+          })),
         loader: allCommentsLoader,
         handle: {
           breadcrumb: 'Comments',
@@ -154,7 +177,10 @@ const routes = [
       },
       {
         path: 'users',
-        Component: Users,
+        lazy: () =>
+          import('@/pages/admin/Users').then(({ Users }) => ({
+            Component: Users,
+          })),
         loader: allUsersLoader,
         handle: {
           breadcrumb: 'Users',
